@@ -14,7 +14,10 @@ class FacturaController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Factura::with('user'); 
+        $query = Factura::with([
+            'user',
+            'detalles'
+        ]); 
 
         if ($request->filled('folio')) {
             $query->where('folio', 'like', '%' . $request->folio . '%');
@@ -32,6 +35,33 @@ class FacturaController extends Controller
         }
 
         $facturas = $query->orderBy('fecha', 'desc')->paginate(10);
+
+        foreach ($facturas as $factura) {
+
+            foreach ($factura->detalles as $detalle) {
+
+                $trasladado = \DB::table('movimientos_detalle as md')
+                    ->join('movimientos as m', 'm.id', '=', 'md.movimiento_id')
+                    ->where('md.factura_detalle_id', $detalle->id)
+                    ->where('m.cancelado', 0)
+                    ->sum('md.cantidad');
+
+                $detalle->trasladado = $trasladado;
+                $detalle->pendiente = $detalle->cantidad - $trasladado;
+            }
+
+            // Determinar estado de la factura
+            $total = $factura->detalles->sum('cantidad');
+            $trasladadoTotal = $factura->detalles->sum('trasladado');
+
+            if ($trasladadoTotal == 0) {
+                $factura->estado_traslado = 'pendiente';
+            } elseif ($trasladadoTotal < $total) {
+                $factura->estado_traslado = 'parcial';
+            } else {
+                $factura->estado_traslado = 'completo';
+            }
+        }
 
         return view('facturas.index', compact('facturas'));
     }
@@ -61,7 +91,9 @@ class FacturaController extends Controller
             'productos.min' => 'Debe registrar al menos un producto.'
         ]);
 
-        DB::transaction(function () use ($request) {
+        $factura = null;
+
+        DB::transaction(function () use ($request, &$factura) {
 
             $factura = Factura::create([
                 'folio' => $request->folio,
@@ -85,14 +117,37 @@ class FacturaController extends Controller
                     [
                         'descripcion' => $p['descripcion'], 
                         'unidad' => $p['unidad'], 
-                        'cprodserv' => $p['cprodserv']
+                        'cprodserv' => $p['cprodserv'],
+                        'precio' => $p['precio']
                     ]
                 );
+
+                // Si es nuevo → guardar historial inicial
+                if ($producto->wasRecentlyCreated) {
+                    $producto->precios()->create([
+                        'precio' => $p['precio']
+                    ]);
+                }
+
+                // Si ya existía → validar cambio
+                if (!$producto->wasRecentlyCreated && $producto->precio != $p['precio']) {
+
+                    // Guardar historial
+                    $producto->precios()->create([
+                        'precio' => $p['precio']
+                    ]);
+
+                    // Actualizar producto
+                    $producto->precio = $p['precio'];
+                    $producto->save();
+                }
             
                 FacturaDetalle::create([
                     'factura_id' => $factura->id,
                     'producto_id' => $producto->id,
-                    'cantidad' => $p['cantidad']
+                    'cantidad' => $p['cantidad'],
+                    'precio_unitario' => $p['precio'],
+                    'importe' => $p['cantidad'] * $p['precio']
                 ]);
 
                 $movimiento->movimientoDetalles()->create([
@@ -109,11 +164,20 @@ class FacturaController extends Controller
                 $inventario->increment('cantidad', $p['cantidad']);
             }
 
+            $subtotal = $factura->detalles()->sum('importe');
+            $total = $subtotal * 1.16;
+            $iva = $total - $subtotal;
+
+            $factura->update([
+                'subtotal' => $subtotal,
+                'total' => $total,
+                'iva' => $iva,
+            ]);
 
         });
 
-        return redirect()->route('facturas.createManual')
-            ->with('success','Factura registrada correctamente');
+        return redirect()->route('traslados.fromFactura', $factura->id)
+            ->with('success', 'Factura registrada, ahora puedes hacer el traslado');
     }
 
     public function cancelar(Factura $factura)
@@ -168,7 +232,9 @@ class FacturaController extends Controller
 
         try {
 
-            DB::transaction(function () use ($request) {
+            $factura = null;
+
+            DB::transaction(function () use ($request, &$factura) {
 
                 $xmlContent = file_get_contents($request->file('xml')->getRealPath());
                 $xml = simplexml_load_string($xmlContent);
@@ -204,6 +270,7 @@ class FacturaController extends Controller
                     'proveedor' => $proveedor,
                     'subtotal' => $subtotal,
                     'total' => $total,
+                    'iva' => $total - $subtotal,
                     'user_id' => auth()->id(),
                 ]);
 
@@ -226,9 +293,30 @@ class FacturaController extends Controller
                         [
                             'descripcion' => $descripcion,
                             'unidad' => $unidad,
-                            'cprodserv' => $cprodserv
+                            'cprodserv' => $cprodserv,
+                            'precio' => $valorUnitario
                         ]
                     );
+
+                    // Si es nuevo → guardar historial inicial
+                    if ($producto->wasRecentlyCreated) {
+                        $producto->precios()->create([
+                            'precio' => $valorUnitario
+                        ]);
+                    }
+
+                    // Si ya existía → validar cambio
+                    if (!$producto->wasRecentlyCreated && $producto->precio != $valorUnitario) {
+
+                        // Guardar historial
+                        $producto->precios()->create([
+                            'precio' => $valorUnitario
+                        ]);
+
+                        // Actualizar producto
+                        $producto->precio = $valorUnitario;
+                        $producto->save();
+                    }
 
                     // Insertar detalle
                     $factura->detalles()->create([
@@ -249,15 +337,15 @@ class FacturaController extends Controller
 
                     $inventario->increment('cantidad', $cantidad);
                 }
-
+                
             });
 
-            return redirect()->route('facturas.index')
-                ->with('success', 'Factura XML cargada correctamente.');
-
+            return redirect()->route('traslados.fromFactura', $factura->id)
+                ->with('success', 'Factura registrada, ahora puedes hacer el traslado');
         } catch (\Exception $e) {
 
             return back()->with('error', $e->getMessage());
         }
     }
+
 }

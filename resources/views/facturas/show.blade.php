@@ -5,7 +5,7 @@
 @section('content')
 <div class="section">
     <div class="section-header d-flex justify-content-between align-items-center">
-        <h3>Detalle de Factura</h3>
+        <h1>Detalle de Factura</h1>
         <div>
             <a href="{{ route('facturas.index') }}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Volver

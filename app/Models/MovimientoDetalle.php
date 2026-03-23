@@ -12,7 +12,7 @@ class MovimientoDetalle extends Model
     protected $table = 'movimientos_detalle';
 
     protected $fillable = [
-        'movimiento_id', 'producto_id', 'cantidad'
+        'movimiento_id', 'producto_id', 'cantidad', 'factura_detalle_id'
     ];
 
     public function movimiento()

@@ -6,6 +6,7 @@ use App\Models\Inventario;
 use App\Models\Movimiento;
 use App\Models\Producto;
 use App\Models\Bodega;
+use App\Models\Factura;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,8 @@ class TrasladoController extends Controller
 {
     public function index(Request $request)
     {
-        $bodegas = Bodega::all();
+        $bodegasOrigen = Bodega::all();
+        $bodegasDestino = Bodega::where('id', '!=', 1)->get();
 
         $traslados = Movimiento::with(['bodegaOrigen', 'bodegaDestino', 'user'])
             ->where('tipo', 'Traslado')
@@ -29,14 +31,15 @@ class TrasladoController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('traslados.index', compact('traslados', 'bodegas'));
+        return view('traslados.index', compact('traslados', 'bodegasOrigen', 'bodegasDestino'));
     }
 
     public function create()
     {
-        $bodegas = Bodega::where('inhabilitado', 0)->get();
+        $bodegasOrigen = Bodega::where('inhabilitado', 0)->get();
+        $bodegasDestino = Bodega::where('inhabilitado', 0)->where('id', '!=', 1)->get();
 
-        return view('traslados.create', compact('bodegas'));
+        return view('traslados.create', compact('bodegasOrigen', 'bodegasDestino'));
     }
 
     public function store(Request $request)
@@ -119,4 +122,84 @@ class TrasladoController extends Controller
 
         return view('traslados.show', compact('traslado'));
     }
+
+    public function createFromFactura($id)
+    {
+        $factura = Factura::with('detalles.producto')->findOrFail($id);
+        $bodegas = Bodega::where('inhabilitado', 0)->where('id', '!=', 1)->get();
+
+        foreach ($factura->detalles as $detalle) {
+
+            $trasladado = DB::table('movimientos_detalle')
+                ->where('factura_detalle_id', $detalle->factura_id)
+                ->where('producto_id', $detalle->producto_id)
+                ->sum('cantidad');
+
+            $detalle->pendiente = $detalle->cantidad - $trasladado;
+        }
+
+        return view('traslados.from_factura', compact('factura','bodegas'));
+    }
+
+    public function storeFromFactura(Request $request, $facturaId)
+    {
+        try {
+            $factura = Factura::with('detalles')->findOrFail($facturaId);
+
+            DB::transaction(function () use ($request, $factura) {
+
+                $movimiento = Movimiento::create([
+                    'tipo' => 'traslado',
+                    'bodega_origen_id' => 1,
+                    'bodega_destino_id' => $request->bodega_destino_id,
+                    'user_id' => auth()->id(),
+                    'cancelado' => 0,
+                    'fecha' => now()
+                ]);
+
+                foreach ($request->productos as $p) {
+
+                    if(empty($p['cantidad'])) continue;
+
+                    $productoId = $p['producto_id'];
+                    $cantidad = $p['cantidad'];
+
+                    // VALIDACIÓN DE STOCK
+                    $invOrigen = Inventario::where('producto_id', $productoId)
+                        ->where('bodega_id', 1)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$invOrigen || $invOrigen->cantidad < $cantidad) {
+                        throw new \Exception("Stock insuficiente.");
+                    }
+
+                    $invOrigen->decrement('cantidad', $cantidad);
+
+                    $invDestino = Inventario::firstOrCreate(
+                        [
+                            'producto_id' => $productoId,
+                            'bodega_id' => $request->bodega_destino_id
+                        ],
+                        ['cantidad' => 0]
+                    );
+
+                    $invDestino->increment('cantidad', $cantidad);
+
+                    $movimiento->movimientoDetalles()->create([
+                        'producto_id' => $productoId,
+                        'cantidad' => $cantidad,
+                        'factura_detalle_id' => $factura->id
+                    ]);
+                }
+
+            });
+
+            return redirect()->route('traslados.index')
+                ->with('success', 'Traslado generado correctamente');
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
 }

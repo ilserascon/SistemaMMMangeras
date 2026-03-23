@@ -26,6 +26,7 @@ class StoreBodegaRequest extends FormRequest
             'ubicacion' => 'nullable|string|max:255',
             'telefono' => 'nullable|string|max:20',
             'encargado' => 'nullable|string|max:150',
+            'cliente_id' => 'nullable|exists:clientes,id',
         ];
     }
 }

@@ -27,6 +27,7 @@ class UpdateBodegaRequest extends FormRequest
             'telefono' => 'nullable|string|max:20',
             'encargado' => 'nullable|string|max:150',
             'inhabilitado' => 'boolean',
+            'cliente_id' => 'nullable|exists:clientes,id',
         ];
     }
 }

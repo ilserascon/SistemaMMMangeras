@@ -3,8 +3,10 @@
 @section('title', 'Captura Manual de Factura')
 
 @section('content')
-<div class="container">
-    <h2>Captura Manual de Factura</h2>
+<div class="section">
+    <div class="section-header">
+        <h1>Captura Manual de Factura</h1>
+    </div>
 
     <div class="section-body">
     @if(session('success'))
@@ -50,6 +52,7 @@
                             <th>Unidad</th>
                             <th>C. ProdServ</th>
                             <th>Cantidad</th>
+                            <th>Precio</th>
                             <th>Acción</th>
                         </tr>
                     </thead>
@@ -78,7 +81,8 @@ $(document).ready(function() {
             <td><input type="text" name="productos[${index}][unidad]" class="form-control unidadInput" required></td>
             <td><input type="text" name="productos[${index}][cprodserv]" class="form-control cProdServInput" required></td>
             <td><input type="number" name="productos[${index}][cantidad]" class="form-control cantidadInput" value="1" step="0.01" min="0.01" required></td>
-            <td><button type="button" class="btn btn-danger removeRow">Eliminar</button></td>
+            <td><input type="number" name="productos[${index}][precio]" class="form-control precioInput" value="0.00" step="0.01" min="0.00" required></td>
+            <td><button type="button" class="btn btn-danger removeRow"><i class="fas fa-trash"></i></button></td>
         </tr>`;
         $('#productosTable tbody').append(row);
     });

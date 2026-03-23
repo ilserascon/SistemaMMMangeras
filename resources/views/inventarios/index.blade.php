@@ -5,7 +5,7 @@
 @section('content')
 <div class="section">
     <div class="section-header">
-        <h2>Inventario</h2>
+        <h1>Inventario</h1>
     </div>
 
     <div class="card">
@@ -15,6 +15,7 @@
 
                     <div class="col-md-4">
                         <select name="bodega_id" class="form-control">
+                            <option value="">Todas las bodegas</option>
                             @foreach($bodegas as $bodega)
                                 <option value="{{ $bodega->id }}"
                                     {{ request('bodega_id') == $bodega->id ? 'selected' : '' }}>
@@ -44,6 +45,7 @@
                                 <th>Código</th>
                                 <th>Producto</th>
                                 <th>Unidad</th>
+                                <th>Precio</th>
                                 <th>Existencia</th>
                             </tr>
                         </thead>
@@ -55,6 +57,7 @@
                                 <td>{{ $inv->producto->codigo }}</td>
                                 <td>{{ $inv->producto->descripcion }}</td>
                                 <td>{{ $inv->producto->unidad }}</td>
+                                <td>${{ number_format($inv->producto->precio, 2) }}</td>
                                 <td>
                                     @if($inv->cantidad <= 0)
                                         <span class="badge badge-danger">Sin stock</span>
@@ -77,6 +80,23 @@
                     </table>
 
                     {{ $inventarios->withQueryString()->links() }}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <strong>Total productos:</strong> 
+                                {{ number_format($totalExistencia, 2) }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="alert alert-success">
+                                <strong>Valor inventario:</strong> 
+                                ${{ number_format($totalPrecio, 2) }}
+                            </div>
+                        </div>
+
+                    </div>
 
                 </div>
             </div>

@@ -12,9 +12,12 @@ class BodegaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $bodegas = Bodega::paginate(10);
+        $bodegas = Bodega::when($request->filled('nombre'), function ($query) use ($request) {
+            $query->where('nombre', 'like', '%' . $request->get('nombre') . '%');
+        })->where('id', '!=', 1)->paginate(10);
+
         return view('bodegas.index', compact('bodegas'));
     }
 
@@ -23,7 +26,8 @@ class BodegaController extends Controller
      */
     public function create()
     {
-        return view('bodegas.create');
+        $clientes = \App\Models\Cliente::all();
+        return view('bodegas.create', compact('clientes'));
     }
 
     /**
@@ -50,7 +54,8 @@ class BodegaController extends Controller
     public function edit(string $id)
     {
         $bodega = Bodega::findOrFail($id);
-        return view('bodegas.edit', compact('bodega'));
+        $clientes = \App\Models\Cliente::all();
+        return view('bodegas.edit', compact('bodega', 'clientes'));
     }
 
     /**

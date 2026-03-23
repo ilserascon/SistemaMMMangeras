@@ -5,9 +5,9 @@
 @section('content')
 <div class="section">
     <div class="section-header">
-        <h2>Traslados</h2>
+        <h1>Traslados</h1>
         <div class="section-header-button ml-auto">
-            <a href="{{ route('traslados.create') }}" class="btn btn-success">
+            <a href="{{ route('traslados.create') }}" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Nuevo Traslado
             </a>
         </div>
@@ -30,7 +30,7 @@
                             <label>Bodega Origen</label>
                             <select name="bodega_origen_id" class="form-control">
                                 <option value="">Todas</option>
-                                @foreach($bodegas as $b)
+                                @foreach($bodegasOrigen as $b)
                                     <option value="{{ $b->id }}"
                                         {{ request('bodega_origen_id') == $b->id ? 'selected' : '' }}>
                                         {{ $b->nombre }}
@@ -43,7 +43,7 @@
                             <label>Bodega Destino</label>
                             <select name="bodega_destino_id" class="form-control">
                                 <option value="">Todas</option>
-                                @foreach($bodegas as $b)
+                                @foreach($bodegasDestino as $b)
                                     <option value="{{ $b->id }}"
                                         {{ request('bodega_destino_id') == $b->id ? 'selected' : '' }}>
                                         {{ $b->nombre }}
@@ -67,7 +67,10 @@
                         </div>
 
                         <div class="col-md-2 d-flex align-items-end">
-                            <button class="btn btn-primary w-100">Filtrar</button>
+                            <button class="btn btn-primary w-100">Filtrar</button>&nbsp;
+                            <a href="{{ route('traslados.index') }}" class="btn btn-secondary w-100">
+                                Limpiar
+                            </a>
                         </div>
                     </div>
                 </form>
@@ -80,7 +83,7 @@
                         <th>Destino</th>
                         <th>Usuario</th>
                         <th>Fecha</th>
-                        <th>&nbsp;</th>
+                        <!-- <th>&nbsp;</th> -->
                         <th>Acciones</th>
                     </tr>
                     </thead>
@@ -93,12 +96,12 @@
                             <td>{{ $t->bodegaDestino->nombre }}</td>
                             <td>{{ $t->user->name }}</td>
                             <td>{{ \Carbon\Carbon::parse($t->fecha)->format('d/m/Y') }}</td>
-                            <td>
+                            <!-- <td>
                                 @if($t->cancelado)
                                     <span class="badge badge-danger">Cancelado</span>
                                 @endif
 
-                            </td>
+                            </td> -->
                             <td>
                                 <a href="{{ route('traslados.show', $t) }}" 
                                 class="btn btn-info btn-sm"

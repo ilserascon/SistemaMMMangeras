@@ -10,7 +10,7 @@ class Movimiento extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tipo', 'bodega_origen_id', 'bodega_destino_id', 'user_id', 'venta_id', 'factura_id', 'cancelado', 'fecha'
+        'tipo', 'bodega_origen_id', 'bodega_destino_id', 'user_id', 'venta_id', 'factura_id', 'cancelado', 'fecha', 'observacion'
     ];
 
     public function movimientoDetalles()

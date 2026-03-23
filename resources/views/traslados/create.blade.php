@@ -4,7 +4,7 @@
 @section('content')
 <div class="section">
     <div class="section-header">
-        <h2>Registrar Traslado</h2>
+        <h1>Registrar Traslado</h1>
     </div>
     <div class="section-body">
         @if(session('success'))
@@ -24,7 +24,8 @@
                             <div class="form-group">
                                 <label>Bodega Origen</label>
                                 <select name="bodega_origen_id" class="form-control" required>
-                                    @foreach($bodegas as $bodega)
+                                    <option value="">Seleccione...</option>
+                                    @foreach($bodegasOrigen as $bodega)
                                         <option value="{{ $bodega->id }}"
                                             {{ old('bodega_origen_id') == $bodega->id ? 'selected' : '' }}>
                                             {{ $bodega->nombre }}
@@ -38,7 +39,7 @@
                                 <label>Bodega Destino</label>
                                 <select name="bodega_destino_id" class="form-control" required>
                                     <option value="">Seleccione...</option>
-                                    @foreach($bodegas as $bodega)
+                                    @foreach($bodegasDestino as $bodega)
                                         <option value="{{ $bodega->id }}"
                                             {{ old('bodega_destino_id') == $bodega->id ? 'selected' : '' }}>
                                             {{ $bodega->nombre }}
@@ -83,7 +84,7 @@
                         <a href="{{ route('traslados.index') }}" class="btn btn-secondary">Cancelar</a>
 
                         <button type="submit" class="btn btn-success">
-                            Guardar Traslado
+                            Guardar
                         </button>
                     </div>
                 </form>

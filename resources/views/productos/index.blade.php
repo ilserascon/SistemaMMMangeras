@@ -5,10 +5,10 @@
 @section('content')
 <div class="section">
     <div class="section-header">
-        <h2>Productos</h2>
-        <div class="section-header-button ml-auto">
-            <a href="{{ route('productos.create') }}" class="btn btn-primary">Nuevo Producto</a>
-        </div>
+        <h1>Productos</h1>
+        <!-- <div class="section-header-button ml-auto">
+            <a href="{{ route('productos.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nuevo Producto</a>
+        </div> -->
     </div>
 
     <div class="section-body">
@@ -31,7 +31,7 @@
                         </div>
 
                         <div class="col-md-4 d-flex align-items-end">
-                            <button class="btn btn-primary me-2">Filtrar</button>&nbsp; 
+                            <button class="btn btn-primary me-2">Buscar</button>&nbsp; 
                             <a href="{{ route('productos.index') }}" class="btn btn-secondary">Limpiar</a>
                         </div>
 
@@ -41,10 +41,11 @@
                 <table class="table table-bordered">
                     <thead>
                         <tr>
-                            <th>Codigo</th>
+                            <th>Código</th>
                             <th>Descripción</th>
                             <th>Unidad</th>
                             <th>C.ProdServ</th>
+                            <th>Precio</th>
                             <th width="150">Acciones</th>
                         </tr>
                     </thead>
@@ -55,10 +56,19 @@
                                 <td>{{ $producto->descripcion }}</td>
                                 <td>{{ $producto->unidad }}</td>
                                 <td>{{ $producto->cprodserv }}</td>
+                                <td>${{ $producto->precio }}</td>
                                 <td>
-                                    <a href="{{ route('productos.edit', $producto) }}" 
-                                    class="btn btn-sm btn-warning btn-sm">
+                                    <!-- <a href="{{ route('productos.edit', $producto) }}" 
+                                    class="btn btn-sm btn-warning btn-sm" title="Editar">
                                         <i class="fas fa-edit"></i>
+                                    </a> -->
+                                    <a href="{{ route('productos.historial', $producto->id) }}" 
+                                    class="btn btn-info btn-sm" title="Historial de precios">
+                                        <i class="fas fa-history"></i>
+                                    </a>
+                                    <a href="{{ route('productos.bodegas', $producto->id) }}" 
+                                    class="btn btn-secondary btn-sm" title="Existencias por bodega">
+                                        <i class="fas fa-warehouse"></i> 
                                     </a>
                                 </td>
                             </tr>

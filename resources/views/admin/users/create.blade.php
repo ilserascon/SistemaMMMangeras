@@ -14,25 +14,28 @@
         <form method="POST" action="{{ route('admin.users.store') }}">
           @csrf
 
-          <div class="form-group">
-            <label for="name">Nombre</label>
-            <input name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" required>
-            @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+          <div class="row">
+            <div class="form-group col-md-6">
+              <label for="name">Nombre</label>
+              <input name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" required>
+              @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-group col-md-6">
+              <label for="email">Correo electrónico</label>
+              <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required>
+              @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
           </div>
 
-          <div class="form-group">
-            <label for="email">Correo electrónico</label>
-            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required>
-            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-          </div>
+          <div class="row">
+            <div class="form-group col-md-6">
+              <label for="password">Contraseña</label>
+              <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required>
+              @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
 
-          <div class="form-group">
-            <label for="password">Contraseña</label>
-            <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required>
-            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
-          </div>
-
-            <div class="form-group">
+            <div class="form-group col-md-6">
                 <label for="role_id">Rol</label>
                 <select name="role_id" class="form-control @error('role_id') is-invalid @enderror" required>
                     <option value="">Seleccione un rol</option>
@@ -44,9 +47,8 @@
                 </select>
                 @error('role_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
-
-
-          <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+          <button type="submit" class="btn btn-success">Guardar</button>
           <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">Cancelar</a>
         </form>
       </div>

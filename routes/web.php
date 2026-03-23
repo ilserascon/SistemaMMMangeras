@@ -7,6 +7,9 @@ use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\TrasladoController;
+use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\DevolucionController;
+use App\Http\Controllers\VentaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -47,7 +50,12 @@ Route::resource('inventarios', InventarioController::class);
 //Route::get('/traslados/{movimiento}', [TrasladoController::class, 'show'])
     //->name('traslados.show');
 Route::resource('traslados', TrasladoController::class);
+Route::resource('devoluciones', DevolucionController::class);
+Route::resource('ventas', VentaController::class);
 
+Route::post('/ventas/{venta}/estado', [VentaController::class, 'updateEstado'])
+    ->name('ventas.updateEstado');
+    
 Route::middleware(['auth'])->group(function () {
     Route::get('facturas/manual/create', [FacturaController::class, 'createManual'])
         ->name('facturas.createManual');
@@ -57,3 +65,17 @@ Route::middleware(['auth'])->group(function () {
 Route::post('facturas/xml', 
     [FacturaController::class, 'cargarXml']
 )->name('facturas.cargarXml');
+
+Route::resource('clientes', ClienteController::class);
+
+Route::get('productos/{producto}/historial', [ProductoController::class, 'historial'])
+    ->name('productos.historial');
+
+Route::get('productos/{producto}/bodegas', [ProductoController::class, 'bodegas'])
+->name('productos.bodegas');
+
+Route::get('/facturas/{factura}/traslado', [TrasladoController::class, 'createFromFactura'])
+    ->name('traslados.fromFactura');
+
+Route::post('/facturas/{factura}/traslado', [TrasladoController::class, 'storeFromFactura'])
+    ->name('traslados.storeFromFactura');

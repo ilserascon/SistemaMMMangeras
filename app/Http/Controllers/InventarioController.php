@@ -20,8 +20,13 @@ class InventarioController extends Controller
                 $query->where('bodega_id', $request->bodega_id);
             })
             ->paginate(15);
+        
+        $totalExistencia = $inventarios->sum('cantidad');
+        $totalPrecio = $inventarios->sum(function ($inventario) {
+            return $inventario->cantidad * $inventario->producto->precio;
+        });
 
-        return view('inventarios.index', compact('inventarios', 'bodegas'));
+        return view('inventarios.index', compact('inventarios', 'bodegas', 'totalExistencia', 'totalPrecio'));
     }
 
     /**

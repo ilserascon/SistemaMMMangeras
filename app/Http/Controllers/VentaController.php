@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Venta;
+use App\Models\Inventario;
+use App\Models\Movimiento;
+use App\Models\Producto;
+use Illuminate\Support\Facades\DB;
+
+class VentaController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = Venta::with(['cliente','bodega','user']);
+
+        if ($request->filled('cliente_id')) {
+            $query->where('cliente_id', $request->cliente_id);
+        }
+
+        if ($request->filled('fecha_inicio') && $request->filled('fecha_fin')) {
+            $query->whereBetween('fecha', [$request->fecha_inicio, $request->fecha_fin]);
+        }
+
+        $ventas = $query->latest()->paginate(10);
+
+        return view('ventas.index', compact('ventas'));
+    }
+
+    public function create()
+    {
+        //obtener bodegas con el cliente asociado 
+        $bodegas = \App\Models\Bodega::with('cliente')->whereHas('cliente')->get();
+    
+        return view('ventas.create', compact('bodegas'));
+    }
+
+    public function store(Request $request)
+    {
+        DB::transaction(function () use ($request) {
+
+            // 📸 guardar imagen
+            $rutaComprobante = null;
+
+            if ($request->hasFile('comprobante')) {
+                $rutaComprobante = $request->file('comprobante')
+                    ->store('comprobantes', 'public');
+            }
+
+            $venta = Venta::create([
+                'cliente_id' => $request->cliente_id,
+                'bodega_id' => $request->bodega_id,
+                'folio' => $request->folio,
+                'fecha' => now(),
+                'total' => 0,
+                'estado' => 'pendiente',
+                'observacion' => $request->observacion,
+                'comprobante' => $rutaComprobante,
+                'cancelado' => 0,
+                'user_id' => auth()->id()
+            ]);
+
+            $total = 0;
+
+            foreach ($request->productos as $p) {
+
+                if(empty($p['cantidad'])) continue;
+
+                $productoId = $p['producto_id'];
+                $cantidad = $p['cantidad'];
+                $precio = Producto::find($productoId)->precio;
+
+                $inv = Inventario::where('producto_id', $productoId)
+                    ->where('bodega_id', $request->bodega_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$inv || $inv->cantidad < $cantidad) {
+                    throw new \Exception("Stock insuficiente");
+                }
+
+                $inv->decrement('cantidad', $cantidad);
+
+                $importe = $cantidad * $precio;
+
+                $venta->detalles()->create([
+                    'producto_id' => $productoId,
+                    'cantidad' => $cantidad,
+                    'precio' => $precio
+                ]);
+
+                $total += $importe;
+            }
+
+            $venta->update(['total' => $total]);
+
+            // movimiento
+            $movimiento = Movimiento::create([
+                'tipo' => 'venta',
+                'bodega_origen_id' => $request->bodega_id,
+                'user_id' => auth()->id(),
+                'fecha' => now(),
+                'venta_id' => $venta->id
+            ]);
+
+            foreach ($venta->detalles as $d) {
+                $movimiento->movimientoDetalles()->create([
+                    'producto_id' => $d->producto_id,
+                    'cantidad' => $d->cantidad
+                ]);
+            }
+
+        });
+
+        return redirect()->route('ventas.index')
+            ->with('success', 'Venta registrada correctamente');
+    }
+
+    public function updateEstado(Request $request, Venta $venta)
+    {
+        if ($request->estado == 'cancelada') {
+
+            DB::transaction(function () use ($venta) {
+
+                foreach ($venta->detalles as $d) {
+
+                    $inv = Inventario::where('producto_id', $d->producto_id)
+                        ->where('bodega_id', $venta->bodega_id)
+                        ->first();
+
+                    if ($inv) {
+                        $inv->increment('cantidad', $d->cantidad);
+                    }
+                }
+
+                $venta->update([
+                    'estado' => 'cancelada',
+                    'cancelado' => 1
+                ]);
+            });
+
+        } else {
+            $venta->update(['estado' => 'pagada']);
+        }
+
+        return back()->with('success', 'Estado actualizado');
+    }
+
+    public function show($id)
+    {
+        $venta = Venta::with([
+            'cliente',
+            'bodega',
+            'user',
+            'detalles.producto'
+        ])->findOrFail($id);
+
+        foreach ($venta->detalles as $d) {
+            $d->importe = $d->cantidad * $d->precio;
+        }
+
+        return view('ventas.show', compact('venta'));
+    }
+}

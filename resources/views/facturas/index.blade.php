@@ -5,7 +5,7 @@
 @section('content')
 <div class="section">
     <div class="section-header">
-        <h2>Facturas</h2>
+        <h1>Facturas</h1>
         <div class="section-header-button ml-auto">
             <a href="{{ route('facturas.createManual') }}" class="btn btn-primary">Registrar Factura Manual</a>
             <button class="btn btn-success" data-toggle="modal" data-target="#modalXml">
@@ -60,7 +60,7 @@
                             <th>Fecha</th>
                             <th>Total</th>
                             <th>Usuario</th>
-                            <th>&nbsp;</th>
+                            <th>Estado Traslado</th>
                             <th width="150">Acciones</th>
                         </tr>
                     </thead>
@@ -70,16 +70,29 @@
                                 <td>{{ $factura->folio }}</td>
                                 <td>{{ $factura->proveedor }}</td>
                                 <td>{{ $factura->fecha }}</td>
-                                <td>{{ number_format($factura->total, 2) }}</td>
+                                <td>${{ number_format($factura->total, 2) }}</td>
                                 <td>{{ $factura->user->name }}</td>
                                 <td>
-                                    @if($factura->cancelado)
-                                        <span class="badge badge-danger">Cancelada</span>
+                                    @if(!$factura->cancelado)
+                                        @if($factura->estado_traslado == 'pendiente')
+                                            <span class="badge badge-info">Pendiente</span>
+                                        @elseif($factura->estado_traslado == 'parcial')
+                                            <span class="badge badge-warning">Parcial</span>
+                                        @else
+                                            <span class="badge badge-success">Completo</span>
+                                        @endif
+                                    @else
+                                        <span class="badge badge-danger">CANCELADA</span>
                                     @endif
                                 </td>
                                 <td>
                                     <a href="{{ route('facturas.show', $factura) }}" class="btn btn-info btn-sm" title="Ver Factura"><i class="fas fa-file"></i> </a>
-                                    @if($factura->cancelado == 0)
+                                    @if($factura->estado_traslado != 'completo' && !$factura->cancelado)
+                                        <a href="{{ route('traslados.fromFactura', $factura) }}" class="btn btn-success btn-sm" title="Generar Traslado">
+                                            <i class="fas fa-exchange-alt"></i>
+                                        </a>
+                                    @endif
+                                    @if($factura->cancelado == 0 || $factura->estado_traslado == 'completo' || $factura->estado_traslado == 'parcial')
                                         <button class="btn btn-danger btn-sm btn-cancelar" data-id="{{ $factura->id }}" data-folio="{{ $factura->folio }}" title="Cancelar Factura">
                                             <i class="fas fa-times"></i>
                                         </button>

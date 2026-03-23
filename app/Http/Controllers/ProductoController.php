@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Producto;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Http\Requests\StoreProductoRequest;
 use App\Http\Requests\UpdateProductoRequest;
 
@@ -98,7 +99,37 @@ class ProductoController extends Controller
         return response()->json([
             'id' => $producto->id,
             'descripcion' => $producto->descripcion,
-            'stock' => $stock
+            'stock' => $stock,
+            'precio' => $producto->precio
         ]);
+    }
+
+    public function historial(Producto $producto)
+    {
+        $historial = $producto->precios()
+            ->orderBy('fecha', 'desc')
+            ->get();
+
+        return view('productos.historial', compact('producto', 'historial'));
+    }
+
+    public function bodegas(Producto $producto)
+    {
+        $bodegas = DB::table('inventarios')
+            ->join('bodegas', 'bodegas.id', '=', 'inventarios.bodega_id')
+            ->join('productos', 'productos.id', '=', 'inventarios.producto_id')
+            ->where('inventarios.producto_id', $producto->id)
+            ->select(
+                'bodegas.nombre',
+                'inventarios.cantidad',
+                'productos.precio',
+                DB::raw('inventarios.cantidad * productos.precio as total')
+            )->where('inventarios.cantidad', '>', 0)
+            ->get();
+        
+        $totalCantidad = $bodegas->sum('cantidad');
+        $totalDinero = $bodegas->sum('total');
+
+        return view('productos.bodegas', compact('producto', 'bodegas', 'totalCantidad', 'totalDinero'));
     }
 }

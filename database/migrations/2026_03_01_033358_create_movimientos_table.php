@@ -13,15 +13,15 @@ return new class extends Migration
     {
         Schema::create('movimientos', function (Blueprint $table) {
             $table->id();
-            $table->enum('tipo', ['entrada', 'traslado', 'salida', 'venta']);
+            $table->enum('tipo', ['entrada', 'traslado', 'devolucion', 'venta']);
             $table->foreignId('bodega_origen_id')->nullable()->constrained('bodegas')->nullOnDelete();
             $table->foreignId('bodega_destino_id')->nullable()->constrained('bodegas')->nullOnDelete();
             $table->foreignId('user_id')->constrained('users');
             $table->foreignId('venta_id')->nullable()->constrained('ventas')->nullOnDelete();
             $table->foreignId('factura_id')->nullable()->constrained('facturas')->nullOnDelete();
             $table->dateTime('fecha');
+            $table->text('observacion')->nullable();
             $table->timestamps();
-
             $table->index('tipo');
         });
     }

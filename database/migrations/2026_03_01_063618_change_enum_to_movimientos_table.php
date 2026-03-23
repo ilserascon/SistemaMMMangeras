@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('movimientos', function (Blueprint $table) {
-            $table->enum('tipo', ['Entrada', 'Traslado', 'Salida', 'Venta'])->change();
+            $table->enum('tipo', ['Entrada', 'Traslado', 'Devolucion', 'Venta'])->change();
             $table->boolean('cancelado')->default(false)->after('fecha');
         });
     }

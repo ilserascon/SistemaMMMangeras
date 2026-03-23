@@ -5,9 +5,9 @@
 @section('content')
 <div class="section">
   <div class="section-header">
-    <h2>Usuarios</h2>
+    <h1>Usuarios</h1>
     <div class="section-header-button ml-auto">
-      <a href="{{ route('admin.users.create') }}" class="btn btn-primary">Nuevo Usuario</a>
+      <a href="{{ route('admin.users.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nuevo Usuario</a>
     </div>
   </div>
 
@@ -18,6 +18,32 @@
 
     <div class="card">
       <div class="card-body table-responsive">
+
+      <form method="GET" class="mb-4">
+          <div class="row">
+
+              <div class="col-md-4">
+                  <label>Nombre</label>
+                  <input type="text" name="name" class="form-control" value="{{ request('name') }}">
+              </div>
+              <div class="col-md-4">
+                  <label>Rol</label>
+                  <select name="role_id" class="form-control">
+                      <option value="">Todos</option>
+                      @foreach($roles as $rol)
+                          <option value="{{ $rol->id }}" {{ request('role_id') == $rol->id ? 'selected' : '' }}>{{ $rol->nombre }}</option>
+                      @endforeach
+                  </select>
+              </div>
+
+              <div class="col-md-4 d-flex align-items-end">
+                  <button class="btn btn-primary me-2">Buscar</button>&nbsp; 
+                  <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">Limpiar</a>
+              </div>
+
+          </div>
+      </form>
+
         <table class="table table-striped table-bordered">
           <thead>
             <tr>
@@ -44,7 +70,7 @@
                     @endif
                 </td>
                 <td>
-                  <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></a>
+                  <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Editar</a>
 
                 </td>
               </tr>

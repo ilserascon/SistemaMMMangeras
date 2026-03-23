@@ -8,8 +8,13 @@
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
-    <div class="section-header">
-        <h4>Traslado #{{ $traslado->id }}</h4>
+    <div class="section-header d-flex align-items-center">
+        <h1>Traslado #{{ $traslado->id }}</h1>
+        <div class="section-header-button ml-auto">
+            <a href="{{ route('traslados.index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
     </div>
 
     <div class="card">
@@ -43,7 +48,7 @@
                     {{ $traslado->created_at->format('d/m/Y H:i') }}
                 </div>
 
-                <div class="col-md-4">
+                <!-- <div class="col-md-4">
                     <strong>Estado:</strong><br>
 
                     @if($traslado->cancelado)
@@ -52,7 +57,7 @@
                         <span class="badge badge-success">Activo</span>
                     @endif
 
-                </div>
+                </div> -->
 
             </div>
 

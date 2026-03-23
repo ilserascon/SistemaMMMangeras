@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Inventario;
+use App\Models\MovimientoDetalle;
+use App\Models\ProductoPrecio;
 
 class Producto extends Model
 {
@@ -14,7 +17,8 @@ class Producto extends Model
         'codigo',
         'descripcion',
         'unidad',
-        'cprodserv'
+        'cprodserv',
+        'precio',
     ];
 
     public function inventarios()
@@ -25,5 +29,10 @@ class Producto extends Model
     public function movimientoDetalles()
     {
         return $this->hasMany(MovimientoDetalle::class);
+    }
+
+    public function precios()
+    {
+        return $this->hasMany(ProductoPrecio::class);
     }
 }

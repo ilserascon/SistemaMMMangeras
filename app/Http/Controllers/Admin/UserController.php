@@ -13,10 +13,19 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::all();
-        return view('admin.users.index', compact('users'));
+        $users = User::when($request->name, function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->name . '%');
+            })
+            ->when($request->role_id, function ($query) use ($request) {
+                $query->where('role_id', $request->role_id);
+            })
+            ->paginate(10);
+
+        $roles = Role::all()->keyBy('id');
+
+        return view('admin.users.index', compact('users', 'roles'));
     }
 
     /**
