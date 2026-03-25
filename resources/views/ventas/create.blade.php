@@ -22,19 +22,19 @@
 <select name="bodega_id" id="bodegaSelect" class="form-control" required>
     <option value="">Seleccione</option>
     @foreach($bodegas as $b)
-        <option value="{{ $b->id }}" 
-            data-cliente="{{ $b->cliente->nombre }}" 
-            data-cliente-id="{{ $b->cliente->id }}">
-            {{ $b->nombre }}
-        </option>
+        <option value="{{ $b->id }}">{{ $b->nombre }}</option>
     @endforeach
 </select>
 </div>
 
 <div class="col-md-4">
 <label>Cliente</label>
-<input type="text" id="clienteNombre" class="form-control" readonly>
-<input type="hidden" name="cliente_id" id="clienteId">
+<select name="cliente_id" id="clienteSelect" class="form-control" required>
+    <option value="">Seleccione</option>
+    @foreach($clientes as $c)
+        <option value="{{ $c->id }}">{{ $c->nombre }}</option>  
+    @endforeach
+</select>
 </div>
 
 <div class="col-md-4">
@@ -99,13 +99,6 @@
 
 <script>
 
-// Cliente automático
-$('#bodegaSelect').change(function(){
-    let selected = $(this).find(':selected');
-
-    $('#clienteNombre').val(selected.data('cliente'));
-    $('#clienteId').val(selected.data('cliente-id'));
-});
 
 // Preview imagen
 $('input[name="comprobante"]').change(function(e){

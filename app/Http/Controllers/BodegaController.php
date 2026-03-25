@@ -26,8 +26,7 @@ class BodegaController extends Controller
      */
     public function create()
     {
-        $clientes = \App\Models\Cliente::all();
-        return view('bodegas.create', compact('clientes'));
+        return view('bodegas.create');
     }
 
     /**
@@ -54,8 +53,8 @@ class BodegaController extends Controller
     public function edit(string $id)
     {
         $bodega = Bodega::findOrFail($id);
-        $clientes = \App\Models\Cliente::all();
-        return view('bodegas.edit', compact('bodega', 'clientes'));
+        
+        return view('bodegas.edit', compact('bodega'));
     }
 
     /**

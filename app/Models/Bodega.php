@@ -15,7 +15,6 @@ class Bodega extends Model
         'telefono',
         'encargado',
         'inhabilitado',
-        'cliente_id',
     ];
 
     public function inventarios()
@@ -33,8 +32,4 @@ class Bodega extends Model
         return $this->hasMany(Movimiento::class, 'bodega_destino_id');
     }
 
-    public function cliente()
-    {
-        return $this->belongsTo(Cliente::class);
-    }
 }

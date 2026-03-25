@@ -37,7 +37,6 @@
                             <th>Ubicación</th>
                             <th>Telefono</th>
                             <th>Encargado</th>
-                            <th>Cliente</th>
                             <th>Estatus</th>
                             <th width="150">Acciones</th>
                         </tr>
@@ -49,9 +48,6 @@
                                 <td>{{ $bodega->ubicacion }}</td>
                                 <td>{{ $bodega->telefono }}</td>
                                 <td>{{ $bodega->encargado }}</td>
-                                <td>
-                                    {{ $bodega->cliente ? $bodega->cliente->nombre : 'Sin cliente' }}
-                                </td>
                                 <td>
                                     @if(!$bodega->inhabilitado)
                                         <span class="badge badge-success">Activa</span>

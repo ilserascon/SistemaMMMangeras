@@ -26,26 +26,15 @@
                         </div>
 
                         <div class="col-md-6 form-group">
-                            <label>Cliente</label>
-                            <select name="cliente_id" class="form-control">
-                                <option value="">Seleccione cliente</option>
-                                @foreach($clientes as $cliente)
-                                    <option value="{{ $cliente->id }}" {{ old('cliente_id', $bodega->cliente_id) == $cliente->id ? 'selected' : '' }}>
-                                        {{ $cliente->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 form-group">
                             <label>Ubicación</label>
                             <input type="text" 
                                 name="ubicacion" 
                                 class="form-control"
                                 value="{{ old('ubicacion', $bodega->ubicacion) }}">
                         </div>
+                    </div>
+
+                    <div class="row">
 
                         <div class="col-md-6 form-group">
                             <label>Teléfono</label>

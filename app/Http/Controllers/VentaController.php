@@ -7,6 +7,8 @@ use App\Models\Venta;
 use App\Models\Inventario;
 use App\Models\Movimiento;
 use App\Models\Producto;
+use App\Models\Bodega;
+use App\Models\Cliente;
 use Illuminate\Support\Facades\DB;
 
 class VentaController extends Controller
@@ -30,10 +32,11 @@ class VentaController extends Controller
 
     public function create()
     {
-        //obtener bodegas con el cliente asociado 
-        $bodegas = \App\Models\Bodega::with('cliente')->whereHas('cliente')->get();
-    
-        return view('ventas.create', compact('bodegas'));
+
+        $bodegas = Bodega::where('id', '!=', 1)->get(); // Excluir bodega central
+        $clientes = Cliente::all();    
+
+        return view('ventas.create', compact('bodegas', 'clientes'));
     }
 
     public function store(Request $request)

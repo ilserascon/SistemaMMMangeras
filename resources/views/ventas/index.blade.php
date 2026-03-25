@@ -7,7 +7,7 @@
 <div class="section">
 
     <div class="section-header d-flex justify-content-between">
-        <h1>Ventas</h1>
+        <h1>Notas de Venta</h1>
         <div class="section-header-button">
             <a href="{{ route('ventas.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nueva Venta</a>
         </div>

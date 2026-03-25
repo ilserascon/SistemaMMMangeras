@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Producto;
+use App\Models\Bodega;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\ProductosImport;
 use App\Http\Requests\StoreProductoRequest;
 use App\Http\Requests\UpdateProductoRequest;
 
@@ -131,5 +134,23 @@ class ProductoController extends Controller
         $totalDinero = $bodegas->sum('total');
 
         return view('productos.bodegas', compact('producto', 'bodegas', 'totalCantidad', 'totalDinero'));
+    }
+
+    public function importView()
+    {
+        $bodegas = Bodega::all();
+        return view('productos.import', compact('bodegas'));
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls',
+            'bodega_id' => 'required'
+        ]);
+
+        Excel::import(new ProductosImport($request->bodega_id), $request->file('file'));
+
+        return back()->with('success', 'Productos importados correctamente');
     }
 }

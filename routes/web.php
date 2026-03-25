@@ -79,3 +79,7 @@ Route::get('/facturas/{factura}/traslado', [TrasladoController::class, 'createFr
 
 Route::post('/facturas/{factura}/traslado', [TrasladoController::class, 'storeFromFactura'])
     ->name('traslados.storeFromFactura');
+
+Route::get('/importar-productos', [ProductoController::class, 'importView'])->name('productos.import.view');
+
+Route::post('/importar-productos', [ProductoController::class, 'import'])->name('productos.import');
