@@ -120,7 +120,7 @@ $('#addProducto').click(function(){
         <td><input type="text" class="form-control codigoProducto"></td>
         <td class="descripcion"></td>
         <td class="stock"></td>
-        <td><input type="number" name="productos[${index}][cantidad]" class="form-control cantidad"></td>
+        <td><input type="number" name="productos[${index}][cantidad]" step="0.01" class="form-control cantidad"></td>
         <td><input type="number" name="productos[${index}][precio]" class="form-control precio" readonly></td>
         <td><button type="button" class="btn btn-danger remove">X</button></td>
 
