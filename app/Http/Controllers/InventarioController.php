@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Inventario;
 use App\Models\Bodega;
+use App\Exports\InventarioExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class InventarioController extends Controller
 {
@@ -85,5 +87,17 @@ class InventarioController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+
+    public function export(Request $request)
+    {
+        return Excel::download(
+            new InventarioExport(
+                $request->bodega_id,
+                $request->codigo
+            ),
+            'inventario.xlsx'
+        );
     }
 }

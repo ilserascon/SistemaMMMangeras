@@ -95,3 +95,7 @@ Route::get(
     '/home',
     [DashboardController::class,'index']
 )->name('dashboard');
+
+Route::get('inventarios-export', 
+    [InventarioController::class, 'export']
+)->name('inventarios.export');

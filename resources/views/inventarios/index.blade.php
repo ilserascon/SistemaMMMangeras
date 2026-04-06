@@ -35,6 +35,12 @@
                             Filtrar
                         </button>
                     </div>
+                    <div class="col-md-2 text-right">
+                        &nbsp;<br>
+                        <a href="{{ route('inventarios.export', request()->all()) }}" class="btn btn-success">
+                            <i class="fas fa-download"></i> Exportar a Excel
+                        </a>
+                    </div>
 
                 </div>
             </form>

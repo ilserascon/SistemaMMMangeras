@@ -99,6 +99,22 @@
 
 <script>
 
+//boton guardar con sweetalert2
+$('form').submit(function(e){
+    e.preventDefault();
+
+    Swal.fire({
+        title: '¿Está seguro de guardar esta venta?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, guardar',
+        cancelButtonText: 'No, cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            this.submit();
+        }
+    });
+});
 
 // Preview imagen
 $('input[name="comprobante"]').change(function(e){
