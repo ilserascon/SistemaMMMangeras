@@ -153,4 +153,29 @@ class ProductoController extends Controller
 
         return back()->with('success', 'Productos importados correctamente');
     }
+
+    public function movimientos(Producto $producto)
+    {
+        //traer los movimientos relacionados con el producto, incluyendo el nombre de las bodegas de origen y destino, el usuario que realizó el movimiento y la fecha
+        $movimientos = DB::table('movimientos')
+            ->join('movimientos_detalle', 'movimientos.id', '=', 'movimientos_detalle.movimiento_id')
+            ->leftJoin('bodegas as origen', 'origen.id', '=', 'movimientos.bodega_origen_id')
+            ->leftJoin('bodegas as destino', 'destino.id', '=', 'movimientos.bodega_destino_id')
+            ->join('users', 'users.id', '=', 'movimientos.user_id')
+            ->where('movimientos_detalle.producto_id', $producto->id)
+            ->select(
+                'movimientos.id',
+                'movimientos.tipo',
+                'origen.nombre as bodega_origen',
+                'destino.nombre as bodega_destino',
+                'users.name as usuario',
+                'movimientos_detalle.cantidad',
+                'movimientos.venta_id',
+                'movimientos.created_at'
+            )
+            ->orderBy('movimientos.created_at', 'desc')
+            ->get();
+        
+        return view('productos.movimiento', compact('producto', 'movimientos'));
+    }
 }

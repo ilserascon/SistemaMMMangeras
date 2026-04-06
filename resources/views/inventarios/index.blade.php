@@ -14,6 +14,7 @@
                 <div class="row">
 
                     <div class="col-md-4">
+                        <label for="bodega_id">Bodega:</label>
                         <select name="bodega_id" class="form-control">
                             <option value="">Todas las bodegas</option>
                             @foreach($bodegas as $bodega)
@@ -24,8 +25,12 @@
                             @endforeach
                         </select>
                     </div>
-
+                    <div class="col-md-4">
+                        <label for="codigo">Código de producto:</label>
+                        <input type="text" name="codigo" class="form-control" value="{{ request('codigo') }}">
+                    </div>
                     <div class="col-md-2">
+                        &nbsp;<br>
                         <button class="btn btn-primary">
                             Filtrar
                         </button>
@@ -36,6 +41,23 @@
 
             <div class="card">
                 <div class="card-body table-responsive">
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <strong>Total productos:</strong> 
+                                {{ number_format($totalExistencia, 2) }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="alert alert-success">
+                                <strong>Valor inventario:</strong> 
+                                ${{ number_format($totalPrecio, 2) }}
+                            </div>
+                        </div>
+
+                    </div>
 
                     <table class="table table-bordered table-striped">
 
@@ -81,22 +103,6 @@
 
                     {{ $inventarios->withQueryString()->links() }}
 
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <div class="alert alert-info">
-                                <strong>Total productos:</strong> 
-                                {{ number_format($totalExistencia, 2) }}
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="alert alert-success">
-                                <strong>Valor inventario:</strong> 
-                                ${{ number_format($totalPrecio, 2) }}
-                            </div>
-                        </div>
-
-                    </div>
 
                 </div>
             </div>

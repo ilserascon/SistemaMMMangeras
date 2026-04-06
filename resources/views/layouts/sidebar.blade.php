@@ -37,9 +37,9 @@
         <li class="{{ request()->is('devoluciones*') ? 'active' : '' }}">
           <a class="nav-link" href="{{ route('devoluciones.index') }}"><i class="fas fa-undo"></i> <span>Devoluciones</span></a>
         </li>
-        <li class="{{ request()->is('importar-productos*') ? 'active' : '' }}">
+        <!-- <li class="{{ request()->is('importar-productos*') ? 'active' : '' }}">
           <a class="nav-link" href="{{ route('productos.import.view') }}"><i class="fas fa-file-import"></i> <span>Importar Productos</span></a>
-        </li>
+        </li> -->
       @endif
     </ul>
   </aside>

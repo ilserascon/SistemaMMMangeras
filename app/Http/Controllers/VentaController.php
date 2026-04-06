@@ -52,6 +52,7 @@ class VentaController extends Controller
                     $nombre,
                     'public'
                 ); */
+                
                 #Producción
                 $archivo = $request->file('comprobante');
 

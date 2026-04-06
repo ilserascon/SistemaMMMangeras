@@ -83,7 +83,7 @@
                         <th>Destino</th>
                         <th>Usuario</th>
                         <th>Fecha</th>
-                        <!-- <th>&nbsp;</th> -->
+                        <th>&nbsp;</th>
                         <th>Acciones</th>
                     </tr>
                     </thead>
@@ -96,18 +96,23 @@
                             <td>{{ $t->bodegaDestino->nombre }}</td>
                             <td>{{ $t->user->name }}</td>
                             <td>{{ \Carbon\Carbon::parse($t->fecha)->format('d/m/Y') }}</td>
-                            <!-- <td>
+                            <td>
                                 @if($t->cancelado)
                                     <span class="badge badge-danger">Cancelado</span>
                                 @endif
 
-                            </td> -->
+                            </td>
                             <td>
                                 <a href="{{ route('traslados.show', $t) }}" 
                                 class="btn btn-info btn-sm"
                                 title="Ver detalle">
                                     <i class="fas fa-list"></i>
-                                </a>
+                                </a> &nbsp;
+                                @if(!$t->cancelado)
+                                <button class="btn btn-danger btn-sm cancelarBtn" data-id="{{ $t->id }}">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                @endif
                             </td>
                         </tr>
                         @empty
@@ -124,4 +129,42 @@
 
 </div>
 
+@endsection
+
+@section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+
+$('.cancelarBtn').click(function(){
+
+    let id = $(this).data('id');
+
+    Swal.fire({
+        title: '¿Cancelar traslado?',
+        text: 'Se devolverá el inventario',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sí'
+    }).then((result) => {
+
+        if(result.isConfirmed){
+
+            let form = $('<form>', {
+                method: 'POST',
+                action: '/traslados/' + id + '/estado'
+            });
+
+            form.append('@csrf');
+            form.append('<input type="hidden" name="estado" value="cancelada">');
+
+            $('body').append(form);
+            form.submit();
+        }
+
+    });
+});
+
+</script>
 @endsection

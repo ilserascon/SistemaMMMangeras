@@ -70,6 +70,11 @@
                                     class="btn btn-secondary btn-sm" title="Existencias por bodega">
                                         <i class="fas fa-warehouse"></i> 
                                     </a>
+                                    <a href="{{ route('productos.movimientos', $producto->id) }}" 
+                                    class="btn btn-dark btn-sm" title="Historial de movimientos">   
+                                        <i class="fas fa-list"></i>
+                                    </a>
+
                                 </td>
                             </tr>
                         @endforeach

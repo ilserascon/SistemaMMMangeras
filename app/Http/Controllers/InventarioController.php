@@ -14,15 +14,25 @@ class InventarioController extends Controller
     public function index(Request $request)
     {
         $bodegas = Bodega::all();
-
+        //consultar el inventario con filtros de bodega y código de producto
         $inventarios = Inventario::with(['producto', 'bodega'])
             ->when($request->bodega_id, function ($query) use ($request) {
                 $query->where('bodega_id', $request->bodega_id);
             })
-            ->paginate(15);
+            ->when($request->codigo, function ($query) use ($request) {
+                $query->whereHas('producto', function ($q) use ($request) {
+                    $q->where('codigo', 'like', '%' . $request->codigo . '%');
+                });
+            })
+            ->paginate(15); 
+
+        $inventarioBodega = Inventario::with(['producto', 'bodega'])
+            ->when($request->bodega_id, function ($query) use ($request) {
+                $query->where('bodega_id', $request->bodega_id);
+            })->get();
         
-        $totalExistencia = $inventarios->sum('cantidad');
-        $totalPrecio = $inventarios->sum(function ($inventario) {
+        $totalExistencia = $inventarioBodega->sum('cantidad');
+        $totalPrecio = $inventarioBodega->sum(function ($inventario) {
             return $inventario->cantidad * $inventario->producto->precio;
         });
 

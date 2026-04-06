@@ -10,6 +10,7 @@ use App\Http\Controllers\TrasladoController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DevolucionController;
 use App\Http\Controllers\VentaController;
+use App\Http\Controllers\DashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,7 +28,7 @@ Route::get('/', function () {
 });
 
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+//Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 /*Route::middleware(['auth'])->group(function () {
     Route::resource('admin/users', App\Http\Controllers\Admin\UserController::class);
@@ -55,7 +56,10 @@ Route::resource('ventas', VentaController::class);
 
 Route::post('/ventas/{venta}/estado', [VentaController::class, 'updateEstado'])
     ->name('ventas.updateEstado');
-    
+
+Route::post('/traslados/{traslado}/estado', [TrasladoController::class, 'updateEstado'])
+    ->name('traslados.updateEstado');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('facturas/manual/create', [FacturaController::class, 'createManual'])
         ->name('facturas.createManual');
@@ -74,6 +78,9 @@ Route::get('productos/{producto}/historial', [ProductoController::class, 'histor
 Route::get('productos/{producto}/bodegas', [ProductoController::class, 'bodegas'])
 ->name('productos.bodegas');
 
+Route::get('productos/{producto}/movimientos', [ProductoController::class, 'movimientos'])
+    ->name('productos.movimientos');
+
 Route::get('/facturas/{factura}/traslado', [TrasladoController::class, 'createFromFactura'])
     ->name('traslados.fromFactura');
 
@@ -83,3 +90,8 @@ Route::post('/facturas/{factura}/traslado', [TrasladoController::class, 'storeFr
 Route::get('/importar-productos', [ProductoController::class, 'importView'])->name('productos.import.view');
 
 Route::post('/importar-productos', [ProductoController::class, 'import'])->name('productos.import');
+
+Route::get(
+    '/home',
+    [DashboardController::class,'index']
+)->name('dashboard');

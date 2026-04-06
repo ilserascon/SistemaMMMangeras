@@ -202,4 +202,39 @@ class TrasladoController extends Controller
         }
     }
 
+    public function updateEstado(Request $request, Movimiento $traslado)
+    {
+        if ($request->estado == 'cancelada') {
+
+            DB::transaction(function () use ($traslado) {
+
+                foreach ($traslado->movimientoDetalles as $d) {
+
+                    $inv = Inventario::where('producto_id', $d->producto_id)
+                        ->where('bodega_id', $traslado->bodega_origen_id)
+                        ->first();
+
+                    if ($inv) {
+                        $inv->increment('cantidad', $d->cantidad);
+                    }
+
+                    $invDestino = Inventario::where('producto_id', $d->producto_id)
+                        ->where('bodega_id', $traslado->bodega_destino_id)
+                        ->first();
+                    if ($invDestino) {
+                        $invDestino->decrement('cantidad', $d->cantidad);
+                    }
+                }
+
+                $traslado->update([
+                    'estado' => 'cancelada',
+                    'cancelado' => 1
+                ]);
+            });
+
+        }
+
+        return back()->with('success', 'Traslado cancelado');
+    }
+
 }
