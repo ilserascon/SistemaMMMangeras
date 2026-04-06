@@ -85,24 +85,24 @@ class DashboardController extends Controller
 
         // Últimas notas
         $ultimasNotas = Venta::latest()
-            ->take(5)
+            ->take(3)
             ->get();
 
         // Últimos movimientos tipo traslado
         $ultimosTraslados = Movimiento::where('tipo', 'traslado')
             ->latest()
-            ->take(5)
+            ->take(3)
             ->get();
 
         // Últimas devoluciones
         $ultimasDevoluciones = Movimiento::where('tipo', 'devolucion')
             ->latest()
-            ->take(5)
+            ->take(3)
             ->get();
 
         // Últimas facturas
         $ultimasFacturas = Factura::latest()
-            ->take(5)
+            ->take(3)
             ->get();
 
 
