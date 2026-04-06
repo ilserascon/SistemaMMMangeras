@@ -43,12 +43,29 @@ class VentaController extends Controller
     {
         DB::transaction(function () use ($request) {
 
-            // 📸 guardar imagen
             $rutaComprobante = null;
 
             if ($request->hasFile('comprobante')) {
-                $rutaComprobante = $request->file('comprobante')
-                    ->store('comprobantes', 'public');
+                #Local
+                /* $rutaComprobante = $archivo->storeAs(
+                    'comprobantes',
+                    $nombre,
+                    'public'
+                ); */
+                #Producción
+                $archivo = $request->file('comprobante');
+
+                $nombre = time() . '_' . $archivo->getClientOriginalName();
+
+                $destino = base_path('../public_html/storage/comprobantes');
+                // Crear carpeta si no existe
+                if (!file_exists($destino)) {
+                    mkdir($destino, 0755, true);
+                }
+                // Mover archivo
+                $archivo->move($destino, $nombre);
+                // Guardar ruta en BD
+                $rutaComprobante = 'comprobantes/' . $nombre;
             }
 
             $venta = Venta::create([
