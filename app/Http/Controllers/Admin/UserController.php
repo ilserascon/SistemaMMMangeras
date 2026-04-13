@@ -101,7 +101,7 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'Usuario actualizado.');
     }
 
-    /**
+    /**s
      * Remove the specified resource from storage.
      */
     public function destroy(string $id)
@@ -112,5 +112,26 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('success', 'Usuario inhabilitado correctamente');
+    }
+
+    public function validarPasswordAdmin(Request $request)
+    {
+        $user = User::find(1); // usuario con id 1
+
+        if (!$user) {
+            return response()->json([
+                'success' => false
+            ]);
+        }
+
+        if (Hash::check($request->password, $user->password)) {
+            return response()->json([
+                'success' => true
+            ]);
+        }
+
+        return response()->json([
+            'success' => false
+        ]);
     }
 }

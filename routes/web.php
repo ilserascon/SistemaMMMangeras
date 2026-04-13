@@ -107,4 +107,6 @@ Route::middleware(['auth'])->group(function () {
         [DesechoController::class, 'cancelar'])
         ->name('desechos.cancelar');
 
+    Route::post('/validar-password-admin', [App\Http\Controllers\Admin\UserController::class, 'validarPasswordAdmin'])
+    ->name('validar.password.admin');
 });

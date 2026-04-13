@@ -67,7 +67,7 @@
                     <div class="text-right mt-3">
                         <a href="{{ route('devoluciones.index') }}" class="btn btn-secondary">Cancelar</a>
 
-                        <button type="submit" class="btn btn-success">
+                        <button type="button" id="btnGuardarDevolucion" class="btn btn-success">
                             Guardar
                         </button>
                     </div>
@@ -101,6 +101,59 @@ Swal.fire({
 @section('scripts')
 <script>
 let index = 0;
+
+$('#btnGuardarDevolucion').click(function(){
+
+    Swal.fire({
+        title: 'Confirmación requerida',
+        text: 'Ingrese la contraseña del administrador para continuar',
+        input: 'password',
+        inputPlaceholder: 'Contraseña',
+        showCancelButton: true,
+        confirmButtonText: 'Validar',
+        cancelButtonText: 'Cancelar',
+        inputAttributes: {
+            autocapitalize: 'off',
+            autocorrect: 'off'
+        }
+    }).then((result) => {
+
+        if(result.isConfirmed){
+
+            let password = result.value;
+
+            $.ajax({
+                url: "{{ route('validar.password.admin') }}",
+                method: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    password: password
+                },
+                success: function(response){
+
+                    if(response.success){
+
+                        // contraseña correcta → enviar formulario
+                        $('form').submit();
+
+                    }else{
+
+                        Swal.fire(
+                            'Error',
+                            'Contraseña incorrecta',
+                            'error'
+                        );
+
+                    }
+
+                }
+            });
+
+        }
+
+    });
+
+});
 
 $('#btnAgregarProducto').click(function(){
 
