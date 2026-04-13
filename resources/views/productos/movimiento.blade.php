@@ -55,6 +55,10 @@
                                                 <a href="{{ route('devoluciones.show', $movimiento->id) }}" class="btn btn-sm btn-info">
                                                     <span class="fas fa-eye"></span> Ver Devolución
                                                 </a>
+                                            @elseif($movimiento->tipo === 'Desecho')
+                                                <a href="{{ route('desechos.show', $movimiento->id) }}" class="btn btn-sm btn-info">
+                                                    <span class="fas fa-eye"></span> Ver Desecho
+                                                </a>
                                             @endif
                                         </td>
                                     </tr>

@@ -11,6 +11,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DevolucionController;
 use App\Http\Controllers\VentaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DesechoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -100,4 +101,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('inventarios-export', 
         [InventarioController::class, 'export']
     )->name('inventarios.export');
+
+    Route::resource('desechos', DesechoController::class);
+    Route::post('/desechos/{desecho}/cancelar',
+        [DesechoController::class, 'cancelar'])
+        ->name('desechos.cancelar');
+
 });
