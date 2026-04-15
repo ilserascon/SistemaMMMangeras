@@ -109,4 +109,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/validar-password-admin', [App\Http\Controllers\Admin\UserController::class, 'validarPasswordAdmin'])
     ->name('validar.password.admin');
+
+    Route::post('/traslados/{id}/recibir', [TrasladoController::class, 'recibir'])
+    ->name('traslados.recibir');
+
+    Route::post('/traslados/{id}/perdido', [TrasladoController::class, 'perdido'])
+        ->name('traslados.perdido');
 });

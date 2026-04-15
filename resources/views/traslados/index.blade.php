@@ -83,7 +83,7 @@
                         <th>Destino</th>
                         <th>Usuario</th>
                         <th>Fecha</th>
-                        <th>&nbsp;</th>
+                        <th>Estatus</th>
                         <th>Acciones</th>
                     </tr>
                     </thead>
@@ -99,6 +99,31 @@
                             <td>
                                 @if($t->cancelado)
                                     <span class="badge badge-danger">Cancelado</span>
+
+                                @elseif($t->estatus_traslado == 'enviado')
+
+                                    <span class="badge badge-warning">
+                                        Enviado
+                                    </span>
+
+                                @elseif($t->estatus_traslado == 'completado')
+
+                                    <span class="badge badge-success">
+                                        Completado
+                                    </span>
+
+                                @elseif($t->estatus_traslado == 'cancelado')
+
+                                    <span class="badge badge-danger">
+                                        Cancelado
+                                    </span>
+
+                                @elseif($t->estatus_traslado == 'perdido')
+
+                                    <span class="badge badge-dark">
+                                        Perdido
+                                    </span>
+
                                 @endif
 
                             </td>
@@ -108,10 +133,29 @@
                                 title="Ver detalle">
                                     <i class="fas fa-list"></i>
                                 </a> &nbsp;
-                                @if(!$t->cancelado)
+                                @if(!$t->cancelado && $t->estatus_traslado == 'enviado')
                                 <button class="btn btn-danger btn-sm cancelarBtn" data-id="{{ $t->id }}">
                                     <i class="fas fa-times"></i>
                                 </button>
+                                @endif
+                                {{-- RECIBIR --}}
+                                @if($t->estatus_traslado == 'enviado' && !$t->cancelado)
+
+                                <button class="btn btn-success btn-sm recibirBtn"
+                                    data-id="{{ $t->id }}"
+                                    title="Recibir traslado">
+
+                                    <i class="fas fa-check"></i>
+
+                                </button> 
+                                <button class="btn btn-dark btn-sm perdidoBtn"
+                                    data-id="{{ $t->id }}"
+                                    title="Marcar como perdido">
+
+                                    <i class="fas fa-exclamation-triangle"></i>
+
+                                </button>
+
                                 @endif
                             </td>
                         </tr>
@@ -136,6 +180,65 @@
 
 <script>
 
+// RECIBIR
+$('.recibirBtn').click(function(){
+
+    let id = $(this).data('id');
+
+    Swal.fire({
+        title: '¿Recibir traslado?',
+        text: 'El inventario se agregará a la bodega destino.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, recibir'
+    }).then((result) => {
+
+        if(result.isConfirmed){
+
+            let form = $('<form>', {
+                method: 'POST',
+                action: '/traslados/' + id + '/recibir'
+            });
+
+            form.append('@csrf');
+
+            $('body').append(form);
+            form.submit();
+        }
+
+    });
+
+});
+
+// PERDIDO
+$('.perdidoBtn').click(function(){
+
+    let id = $(this).data('id');
+
+    Swal.fire({
+        title: '¿Marcar como perdido?',
+        text: 'Este traslado se registrará como pérdida.',
+        icon: 'error',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, marcar perdido'
+    }).then((result) => {
+
+        if(result.isConfirmed){
+
+            let form = $('<form>', {
+                method: 'POST',
+                action: '/traslados/' + id + '/perdido'
+            });
+
+            form.append('@csrf');
+
+            $('body').append(form);
+            form.submit();
+        }
+
+    });
+
+});
 
 $('.cancelarBtn').click(function(){
 

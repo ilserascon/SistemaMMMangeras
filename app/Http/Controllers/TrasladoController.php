@@ -63,6 +63,7 @@ class TrasladoController extends Controller
 
                 $movimiento = Movimiento::create([
                     'tipo' => 'Traslado',
+                    'estatus_traslado' => 'enviado',
                     'bodega_origen_id' => $request->bodega_origen_id,
                     'bodega_destino_id' => $request->bodega_destino_id,
                     'fecha' => now(),
@@ -86,17 +87,6 @@ class TrasladoController extends Controller
 
                     $invOrigen->decrement('cantidad', $cantidad);
 
-                    //INVENTARIO DESTINO
-                    $invDestino = Inventario::firstOrCreate(
-                        [
-                            'producto_id' => $productoId,
-                            'bodega_id' => $request->bodega_destino_id
-                        ],
-                        ['cantidad' => 0]
-                    );
-
-                    $invDestino->increment('cantidad', $cantidad);
-
                     $movimiento->movimientoDetalles()->create([
                         'producto_id' => $productoId,
                         'cantidad' => $cantidad
@@ -104,7 +94,7 @@ class TrasladoController extends Controller
                 }
             });
 
-            return redirect()->route('traslados.show', $movimiento->id)->with('success', 'Traslado realizado correctamente.');
+            return redirect()->route('traslados.show', $movimiento->id)->with('success', 'Traslado enviado correctamente.');
 
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
@@ -218,16 +208,16 @@ class TrasladoController extends Controller
                         $inv->increment('cantidad', $d->cantidad);
                     }
 
-                    $invDestino = Inventario::where('producto_id', $d->producto_id)
+                    /* $invDestino = Inventario::where('producto_id', $d->producto_id)
                         ->where('bodega_id', $traslado->bodega_destino_id)
                         ->first();
                     if ($invDestino) {
                         $invDestino->decrement('cantidad', $d->cantidad);
-                    }
+                    } */
                 }
 
                 $traslado->update([
-                    'estado' => 'cancelada',
+                    'estatus_traslado' => 'cancelado',
                     'cancelado' => 1
                 ]);
             });
@@ -237,4 +227,100 @@ class TrasladoController extends Controller
         return back()->with('success', 'Traslado cancelado');
     }
 
+    public function recibir($id)
+    {
+        try {
+
+            DB::transaction(function () use ($id) {
+
+                $movimiento = Movimiento::with('movimientoDetalles')
+                    ->where('tipo', 'Traslado')
+                    ->findOrFail($id);
+
+                if ($movimiento->estatus_traslado !== 'enviado') {
+                    throw new \Exception('Solo se pueden recibir traslados enviados.');
+                }
+
+                foreach ($movimiento->movimientoDetalles as $detalle) {
+
+                    $productoId = $detalle->producto_id;
+                    $cantidad = $detalle->cantidad;
+
+                    $invDestino = Inventario::firstOrCreate(
+                        [
+                            'producto_id' => $productoId,
+                            'bodega_id' => $movimiento->bodega_destino_id
+                        ],
+                        ['cantidad' => 0]
+                    );
+
+                    $invDestino->increment('cantidad', $cantidad);
+                }
+
+                $movimiento->update([
+                    'estatus_traslado' => 'completado'
+                ]);
+
+            });
+
+            return back()->with('success', 'Traslado recibido correctamente.');
+
+        } catch (\Exception $e) {
+
+            return back()->with('error', $e->getMessage());
+
+        }
+    }
+
+    public function perdido($id)
+    {
+        try {
+
+            DB::transaction(function () use ($id) {
+
+                $movimiento = Movimiento::with('movimientoDetalles')
+                    ->where('tipo', 'Traslado')
+                    ->findOrFail($id);
+
+                if ($movimiento->estatus_traslado !== 'enviado') {
+                    throw new \Exception('Solo se pueden marcar como perdido traslados enviados.');
+                }
+
+                // Crear movimiento de desecho
+                $desecho = Movimiento::create([
+                    'tipo' => 'Desecho',
+                    'bodega_origen_id' => $movimiento->bodega_origen_id,
+                    'fecha' => now(),
+                    'user_id' => auth()->id(),
+                    'observacion' => 'Desecho generado por traslado perdido #' . $movimiento->id
+                ]);
+
+                foreach ($movimiento->movimientoDetalles as $detalle) {
+
+                    $productoId = $detalle->producto_id;
+                    $cantidad = $detalle->cantidad;
+
+                    // Guardar detalle del desecho
+                    $desecho->movimientoDetalles()->create([
+                        'producto_id' => $productoId,
+                        'cantidad' => $cantidad
+                    ]);
+
+                }
+
+                // Marcar traslado perdido
+                $movimiento->update([
+                    'estatus_traslado' => 'perdido'
+                ]);
+
+            });
+
+            return back()->with('success', 'Traslado marcado como perdido.');
+
+        } catch (\Exception $e) {
+
+            return back()->with('error', $e->getMessage());
+
+        }
+    }
 }
