@@ -142,7 +142,7 @@ class FacturaController extends Controller
                     $producto->save();
                 }
             
-                FacturaDetalle::create([
+                $facturaDetalle = FacturaDetalle::create([
                     'factura_id' => $factura->id,
                     'producto_id' => $producto->id,
                     'cantidad' => $p['cantidad'],
@@ -274,6 +274,15 @@ class FacturaController extends Controller
                     'user_id' => auth()->id(),
                 ]);
 
+                //crear movimiento tipo entrada
+                $movimiento = Movimiento::create([
+                    'tipo' => 'Entrada',
+                    'bodega_destino_id' => 1,
+                    'user_id' => auth()->id(),
+                    'factura_id' => $factura->id,
+                    'fecha' => now()
+                ]);
+
                 // Conceptos
                 $conceptos = $xml->xpath('//cfdi:Concepto');
 
@@ -319,11 +328,18 @@ class FacturaController extends Controller
                     }
 
                     // Insertar detalle
-                    $factura->detalles()->create([
+                    $facturaDetalle = $factura->detalles()->create([
+                        'factura_id' => $factura->id,
                         'producto_id' => $producto->id,
                         'cantidad' => $cantidad,
                         'precio_unitario' => $valorUnitario,
                         'importe' => $importe,
+                    ]);
+
+                    $movimiento->movimientoDetalles()->create([
+                        'movimiento_id' => $movimiento->id,
+                        'producto_id' => $producto->id,
+                        'cantidad' => $cantidad
                     ]);
 
                     // Sumar inventario

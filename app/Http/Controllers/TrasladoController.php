@@ -121,7 +121,7 @@ class TrasladoController extends Controller
         foreach ($factura->detalles as $detalle) {
 
             $trasladado = DB::table('movimientos_detalle')
-                ->where('factura_detalle_id', $detalle->factura_id)
+                ->where('factura_detalle_id', $detalle->id)
                 ->where('producto_id', $detalle->producto_id)
                 ->sum('cantidad');
 
@@ -155,6 +155,12 @@ class TrasladoController extends Controller
                     $productoId = $p['producto_id'];
                     $cantidad = $p['cantidad'];
 
+                    //obtener detalle de factura para validar cantidad pendiente
+                    $detalle = $factura->detalles()->where('producto_id', $productoId)->first();
+                    if (!$detalle) {
+                        throw new \Exception("Producto no encontrado en factura.");
+                    }
+
                     // VALIDACIÓN DE STOCK
                     $invOrigen = Inventario::where('producto_id', $productoId)
                         ->where('bodega_id', 1)
@@ -170,9 +176,13 @@ class TrasladoController extends Controller
                     $movimiento->movimientoDetalles()->create([
                         'producto_id' => $productoId,
                         'cantidad' => $cantidad,
-                        'factura_detalle_id' => $factura->id
+                        'factura_detalle_id' => $detalle->id
                     ]);
                 }
+
+                $movimiento->update([
+                    'factura_id' => $factura->id
+                ]);
 
             });
 
