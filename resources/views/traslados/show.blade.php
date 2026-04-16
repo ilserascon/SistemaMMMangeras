@@ -10,6 +10,7 @@
     @endif
     <div class="section-header d-flex align-items-center">
         <h1>Traslado #{{ $traslado->id }}</h1>
+        
         <div class="section-header-button ml-auto">
             <a href="{{ route('traslados.index') }}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Volver
@@ -48,16 +49,44 @@
                     {{ $traslado->created_at->format('d/m/Y H:i') }}
                 </div>
 
-                <!-- <div class="col-md-4">
-                    <strong>Estado:</strong><br>
+                <div class="col-md-4">
+                    <strong>Estatus:</strong><br>
 
-                    @if($traslado->cancelado)
-                        <span class="badge badge-danger">Cancelado</span>
-                    @else
-                        <span class="badge badge-success">Activo</span>
+                    @if($traslado->estatus_traslado == 'enviado')
+
+                        <span class="badge badge-warning"
+                            style="font-size:14px;padding:8px 12px;">
+                            <i class="fas fa-truck"></i>
+                            En tránsito
+                        </span>
+
+                    @elseif($traslado->estatus_traslado == 'completado')
+
+                        <span class="badge badge-success"
+                            style="font-size:14px;padding:8px 12px;">
+                            <i class="fas fa-check-circle"></i>
+                            Completado
+                        </span>
+
+                    @elseif($traslado->estatus_traslado == 'cancelado')
+
+                        <span class="badge badge-danger"
+                            style="font-size:14px;padding:8px 12px;">
+                            <i class="fas fa-times-circle"></i>
+                            Cancelado
+                        </span>
+
+                    @elseif($traslado->estatus_traslado == 'perdido')
+
+                        <span class="badge badge-dark"
+                            style="font-size:14px;padding:8px 12px;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Perdido
+                        </span>
+
                     @endif
 
-                </div> -->
+                </div>
 
             </div>
 
