@@ -42,7 +42,7 @@ class FacturaController extends Controller
 
                 $trasladado = \DB::table('movimientos_detalle as md')
                     ->join('movimientos as m', 'm.id', '=', 'md.movimiento_id')
-                    ->where('md.factura_detalle_id', $detalle->factura_id)
+                    ->where('md.factura_detalle_id', $detalle->id)
                     ->where('m.cancelado', 0)
                     ->sum('md.cantidad');
 

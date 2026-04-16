@@ -140,6 +140,7 @@ class TrasladoController extends Controller
 
                 $movimiento = Movimiento::create([
                     'tipo' => 'traslado',
+                    'estatus_traslado' => 'enviado',
                     'bodega_origen_id' => 1,
                     'bodega_destino_id' => $request->bodega_destino_id,
                     'user_id' => auth()->id(),
@@ -165,16 +166,6 @@ class TrasladoController extends Controller
                     }
 
                     $invOrigen->decrement('cantidad', $cantidad);
-
-                    $invDestino = Inventario::firstOrCreate(
-                        [
-                            'producto_id' => $productoId,
-                            'bodega_id' => $request->bodega_destino_id
-                        ],
-                        ['cantidad' => 0]
-                    );
-
-                    $invDestino->increment('cantidad', $cantidad);
 
                     $movimiento->movimientoDetalles()->create([
                         'producto_id' => $productoId,
