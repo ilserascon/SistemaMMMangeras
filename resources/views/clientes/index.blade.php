@@ -6,9 +6,11 @@
     <div class="section-header">
         <h1>Clientes</h1>
         <div class="section-header-button ml-auto">
+            @if(auth()->user()->esAdministrador())
             <a href="{{ route('clientes.create') }}" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Nuevo Cliente
             </a>
+            @endif
         </div>
     </div>
 
@@ -48,7 +50,9 @@
                             <th>ID</th>
                             <th>Nombre</th>
                             <th>Teléfono</th>
+                            @if(auth()->user()->esAdministrador())
                             <th>Acciones</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -57,11 +61,13 @@
                                 <td>{{ $c->id }}</td>
                                 <td>{{ $c->nombre }}</td>
                                 <td>{{ $c->telefono }}</td>
+                                @if(auth()->user()->esAdministrador())
                                 <td>
                                     <a href="{{ route('clientes.edit', $c->id) }}" class="btn btn-sm btn-warning">
                                         <i class="fas fa-edit"></i> Editar
                                     </a>
                                 </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>

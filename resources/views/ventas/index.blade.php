@@ -9,7 +9,9 @@
     <div class="section-header d-flex justify-content-between">
         <h1>Notas de Venta</h1>
         <div class="section-header-button">
+            @if(auth()->user()->esAdministrador())
             <a href="{{ route('ventas.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nueva Venta</a>
+            @endif
         </div>
     </div>
 
@@ -90,19 +92,19 @@
                                 <a href="{{ route('ventas.show', $v) }}" class="btn btn-info btn-sm">
                                     <i class="fas fa-eye"></i>
                                 </a>
+                                @if(auth()->user()->esAdministrador())
+                                    @if($v->estado == 'pendiente')
 
-                                @if($v->estado == 'pendiente')
+                                    <button class="btn btn-success btn-sm pagarBtn" data-id="{{ $v->id }}">
+                                        <i class="fas fa-check"></i>
+                                    </button>
 
-                                <button class="btn btn-success btn-sm pagarBtn" data-id="{{ $v->id }}">
-                                    <i class="fas fa-check"></i>
-                                </button>
+                                    <button class="btn btn-danger btn-sm cancelarBtn" data-id="{{ $v->id }}">
+                                        <i class="fas fa-times"></i>
+                                    </button>
 
-                                <button class="btn btn-danger btn-sm cancelarBtn" data-id="{{ $v->id }}">
-                                    <i class="fas fa-times"></i>
-                                </button>
-
+                                    @endif
                                 @endif
-
                             </td>
                         </tr>
                         @empty
