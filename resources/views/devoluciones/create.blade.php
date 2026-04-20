@@ -2,6 +2,12 @@
 
 @section('title', 'Registrar Devolución')
 @section('content')
+@if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
 <div class="section">
     <div class="section-header">
         <h1>Registrar Devolución</h1>
@@ -177,9 +183,13 @@ $('#btnAgregarProducto').click(function(){
             </td>
 
             <td>
-                <input type="number" step="0.01"
-                    name="productos[${index}][cantidad]" 
-                    class="form-control cantidadProducto" required>
+                <input type="number"
+                    step="1"
+                    min="1"
+                    value="1"
+                    name="productos[${index}][cantidad]"
+                    class="form-control cantidadProducto"
+                    required>
             </td>
 
             <td>
@@ -223,11 +233,36 @@ $(document).on('blur', '.codigoProducto', function(){
             bodega_id: bodegaOrigen
         },
         success: function(response){ 
+
             row.find('.productoId').val(response.id);
             row.find('.descripcionProducto').text(response.descripcion);
+
             row.find('.stockProducto')
                 .text(response.stock)
                 .attr('data-stock', response.stock);
+
+            // Guardar unidad en la fila
+            row.attr('data-unidad', response.unidad);
+
+            let cantidadInput = row.find('.cantidadProducto');
+
+            let unidad = response.unidad.toLowerCase();
+
+            if (unidad.includes('pieza') || unidad.includes('pza')) {
+
+                cantidadInput.attr('step', '1');
+                cantidadInput.attr('min', '1');
+
+                let valor = parseFloat(cantidadInput.val()) || 1;
+                cantidadInput.val(Math.round(valor));
+
+            } 
+            else if (unidad.includes('metro') || unidad === 'm') {
+
+                cantidadInput.attr('step', '0.01');
+                cantidadInput.attr('min', '0.01');
+
+            }
 
         },
         error: function(){
@@ -248,6 +283,30 @@ $(document).on('blur', '.cantidadProducto', function(){
     if(cantidad > stock){
         Swal.fire('Error', 'Cantidad supera el stock disponible', 'error');
         $(this).val('');
+    }
+
+});
+
+$(document).on('input', '.cantidadProducto', function() {
+
+    let row = $(this).closest('tr');
+
+    let unidad = row.attr('data-unidad');
+
+    if (!unidad) return;
+
+    unidad = unidad.toLowerCase();
+
+    if (unidad.includes('pieza') || unidad.includes('pza')) {
+
+        let valor = $(this).val();
+
+        if (valor.includes('.')) {
+
+            $(this).val(valor.split('.')[0]);
+
+        }
+
     }
 
 });
@@ -277,6 +336,46 @@ $('select[name="bodega_id"]').change(function(){
         });
 
     });
+
+});
+
+$('form').on('submit', function(e) {
+
+    let error = false;
+
+    $('#tablaProductos tbody tr').each(function() {
+
+        let unidad = $(this).attr('data-unidad');
+
+        let cantidadInput = $(this).find('.cantidadProducto');
+
+        let cantidad = cantidadInput.val();
+
+        if (!unidad) return;
+
+        unidad = unidad.toLowerCase();
+
+        // Si es PIEZA → no permitir decimales
+        if (unidad.includes('pieza') || unidad.includes('pza')) {
+
+            if (cantidad.includes('.')) {
+
+                alert('Los productos por PIEZA deben tener cantidades enteras.');
+
+                cantidadInput.focus();
+
+                error = true;
+
+                return false; // salir del each
+            }
+
+        }
+
+    });
+
+    if (error) {
+        e.preventDefault(); // ⛔ detener envío
+    }
 
 });
 </script>

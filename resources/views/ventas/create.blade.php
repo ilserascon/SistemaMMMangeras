@@ -4,6 +4,10 @@
 
 @section('content')
 
+@if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
+
 <div class="section">
 <div class="section-header">
     <h1>Nueva Venta</h1>
@@ -143,7 +147,12 @@ $('#addProducto').click(function(){
         <td><input type="text" class="form-control codigoProducto"></td>
         <td class="descripcion"></td>
         <td class="stock"></td>
-        <td><input type="number" name="productos[${index}][cantidad]" step="0.01" class="form-control cantidad"></td>
+        <td><input type="number"
+            step="1"
+            min="1"
+            value="1"
+            name="productos[${index}][cantidad]" 
+            class="form-control cantidad" required></td>
         <td><input type="number" name="productos[${index}][precio]" class="form-control precio" readonly></td>
         <td><button type="button" class="btn btn-danger remove">X</button></td>
 
@@ -169,23 +178,74 @@ $(document).on('blur', '.codigoProducto', function(){
         Swal.fire('Error', 'Seleccione bodega primero', 'error');
         return;
     }
+    
 
     $.ajax({
         url: "{{ route('productos.buscar') }}",
         data: { codigo: codigo, bodega_id: bodega },
-        success: function(res){
+        success: function(response){ 
 
-            row.find('.productoId').val(res.id);
-            row.find('.descripcion').text(res.descripcion);
-            row.find('.stock').text(res.stock);
+            row.find('.productoId').val(response.id);
+            row.find('.descripcion').text(response.descripcion);
+            row.find('.precio').val(response.precio);
+            row.find('.stock')
+                .text(response.stock)
+                .attr('data-stock', response.stock);
 
-            row.find('.precio').val(res.precio);
+            // Guardar unidad en la fila
+            row.attr('data-unidad', response.unidad);
+
+            // 🔹 Ajustar tipo de cantidad según unidad
+            let cantidadInput = row.find('.cantidad');
+
+            let unidad = response.unidad.toLowerCase();
+
+            if (unidad.includes('pieza') || unidad.includes('pza')) {
+
+                cantidadInput.attr('step', '1');
+                cantidadInput.attr('min', '1');
+
+                // Redondear si tenía decimales
+                let valor = parseFloat(cantidadInput.val()) || 1;
+                cantidadInput.val(Math.round(valor));
+
+            } 
+            else if (unidad.includes('metro') || unidad === 'm') {
+
+                cantidadInput.attr('step', '0.01');
+                cantidadInput.attr('min', '0.01');
+
+            }
 
         },
         error: function(){
             Swal.fire('Error', 'Producto no encontrado', 'error');
         }
     });
+
+});
+
+$(document).on('input', '.cantidad', function() {
+
+    let row = $(this).closest('tr');
+
+    let unidad = row.attr('data-unidad');
+
+    if (!unidad) return;
+
+    unidad = unidad.toLowerCase();
+
+    if (unidad.includes('pieza') || unidad.includes('pza')) {
+
+        let valor = $(this).val();
+
+        if (valor.includes('.')) {
+
+            $(this).val(valor.split('.')[0]);
+
+        }
+
+    }
 
 });
 

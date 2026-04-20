@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Movimiento;
 use App\Models\Bodega;
 use App\Models\Inventario;
+use App\Models\Producto;
 use Illuminate\Support\Facades\DB;
 
 class DevolucionController extends Controller
@@ -71,6 +72,16 @@ class DevolucionController extends Controller
 
                 $productoId = $p['producto_id'];
                 $cantidad = $p['cantidad'];
+
+                $prod = Producto::find($productoId);
+
+                if (strtolower($prod->unidad) == 'pieza') {
+
+                    if (floor($cantidad) != $cantidad) {
+                        throw new \Exception('La cantidad para productos por PIEZA debe ser entera');
+                    }
+
+                }
 
                 // 🔐 Validar inventario
                 $inventario = Inventario::where('producto_id', $productoId)

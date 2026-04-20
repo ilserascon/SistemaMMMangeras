@@ -48,101 +48,120 @@ class VentaController extends Controller
             abort(403);
         }
 
-        DB::transaction(function () use ($request) {
+        try {
+            DB::transaction(function () use ($request) {
 
-            $rutaComprobante = null;
-
-            if ($request->hasFile('comprobante')) {
-                #Local
-                /* $rutaComprobante = $archivo->storeAs(
-                    'comprobantes',
-                    $nombre,
-                    'public'
-                ); */
+                $rutaComprobante = null;
                 
-                #Producción
-                $archivo = $request->file('comprobante');
+                if ($request->hasFile('comprobante')) {
+                    #Local
+                    /* $rutaComprobante = $archivo->storeAs(
+                        'comprobantes',
+                        $nombre,
+                        'public'
+                    ); */
+                    
+                    #Producción
+                    $archivo = $request->file('comprobante');
 
-                $nombre = time() . '_' . $archivo->getClientOriginalName();
+                    $nombre = time() . '_' . $archivo->getClientOriginalName();
 
-                $destino = base_path('../public_html/storage/comprobantes');
-                // Crear carpeta si no existe
-                if (!file_exists($destino)) {
-                    mkdir($destino, 0755, true);
-                }
-                // Mover archivo
-                $archivo->move($destino, $nombre);
-                // Guardar ruta en BD
-                $rutaComprobante = 'comprobantes/' . $nombre;
-            }
-
-            $venta = Venta::create([
-                'cliente_id' => $request->cliente_id,
-                'bodega_id' => $request->bodega_id,
-                'folio' => $request->folio,
-                'fecha' => $request->fecha,
-                'total' => 0,
-                'estado' => 'pendiente',
-                'observacion' => $request->observacion,
-                'comprobante' => $rutaComprobante,
-                'cancelado' => 0,
-                'user_id' => auth()->id()
-            ]);
-
-            $total = 0;
-
-            foreach ($request->productos as $p) {
-
-                if(empty($p['cantidad'])) continue;
-
-                $productoId = $p['producto_id'];
-                $cantidad = $p['cantidad'];
-                $precio = Producto::find($productoId)->precio;
-
-                $inv = Inventario::where('producto_id', $productoId)
-                    ->where('bodega_id', $request->bodega_id)
-                    ->lockForUpdate()
-                    ->first();
-
-                if (!$inv || $inv->cantidad < $cantidad) {
-                    throw new \Exception("Stock insuficiente");
+                    $destino = base_path('../public_html/storage/comprobantes');
+                    // Crear carpeta si no existe
+                    if (!file_exists($destino)) {
+                        mkdir($destino, 0755, true);
+                    }
+                    // Mover archivo
+                    $archivo->move($destino, $nombre);
+                    // Guardar ruta en BD
+                    $rutaComprobante = 'comprobantes/' . $nombre;
                 }
 
-                $inv->decrement('cantidad', $cantidad);
+                if (Venta::where('folio', $request->folio)->exists()) {
+                    throw new \Exception("El folio ya existe");
+                }
 
-                $importe = $cantidad * $precio;
-
-                $venta->detalles()->create([
-                    'producto_id' => $productoId,
-                    'cantidad' => $cantidad,
-                    'precio' => $precio
+                $venta = Venta::create([
+                    'cliente_id' => $request->cliente_id,
+                    'bodega_id' => $request->bodega_id,
+                    'folio' => $request->folio,
+                    'fecha' => $request->fecha,
+                    'total' => 0,
+                    'estado' => 'pendiente',
+                    'observacion' => $request->observacion,
+                    'comprobante' => $rutaComprobante,
+                    'cancelado' => 0,
+                    'user_id' => auth()->id()
                 ]);
 
-                $total += $importe;
-            }
+                $total = 0;
 
-            $venta->update(['total' => $total]);
+                foreach ($request->productos as $p) {
 
-            // movimiento
-            $movimiento = Movimiento::create([
-                'tipo' => 'venta',
-                'bodega_origen_id' => $request->bodega_id,
-                'user_id' => auth()->id(),
-                'fecha' => now(),
-                'venta_id' => $venta->id
-            ]);
+                    if(empty($p['cantidad'])) continue;
 
-            foreach ($venta->detalles as $d) {
-                $movimiento->movimientoDetalles()->create([
-                    'producto_id' => $d->producto_id,
-                    'cantidad' => $d->cantidad
+                    $productoId = $p['producto_id'];
+                    $cantidad = $p['cantidad'];
+                    $precio = Producto::find($productoId)->precio;
+
+                    $prod = Producto::find($productoId);
+
+                    if (strtolower($prod->unidad) == 'pieza' || strtolower($prod->unidad) == 'pza') {
+
+                        if (floor($cantidad) != $cantidad) {
+                            return back()->with('error',
+                                'La cantidad para productos por PIEZA debe ser entera');
+                        }
+
+                    }
+
+                    $inv = Inventario::where('producto_id', $productoId)
+                        ->where('bodega_id', $request->bodega_id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$inv || $inv->cantidad < $cantidad) {
+                        throw new \Exception("Stock insuficiente");
+                    }
+
+                    $inv->decrement('cantidad', $cantidad);
+
+                    $importe = $cantidad * $precio;
+
+                    $venta->detalles()->create([
+                        'producto_id' => $productoId,
+                        'cantidad' => $cantidad,
+                        'precio' => $precio
+                    ]);
+
+                    $total += $importe;
+                }
+
+                $venta->update(['total' => $total]);
+
+                // movimiento
+                $movimiento = Movimiento::create([
+                    'tipo' => 'venta',
+                    'bodega_origen_id' => $request->bodega_id,
+                    'user_id' => auth()->id(),
+                    'fecha' => now(),
+                    'venta_id' => $venta->id
                 ]);
-            }
 
-        });
+                foreach ($venta->detalles as $d) {
+                    $movimiento->movimientoDetalles()->create([
+                        'producto_id' => $d->producto_id,
+                        'cantidad' => $d->cantidad
+                    ]);
+                }
 
-        return redirect()->route('ventas.index')
-            ->with('success', 'Venta registrada correctamente');
+            });
+
+            return redirect()->route('ventas.index')
+                ->with('success', 'Venta registrada correctamente');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Error al registrar venta: ' . $e->getMessage())->withInput();
+        }   
     }
 
     public function updateEstado(Request $request, Venta $venta)

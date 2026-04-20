@@ -90,6 +90,34 @@ $(document).ready(function() {
     $('#productosTable').on('click', '.removeRow', function() {
         $(this).closest('tr').remove();
     });
+
+    // Detectar cambio en unidad
+    $('#productosTable').on('input', '.unidadInput', function() {
+
+        let unidad = $(this).val().toLowerCase();
+        let row = $(this).closest('tr');
+        let cantidadInput = row.find('.cantidadInput');
+
+        // Si es PIEZA → enteros
+        if (unidad === 'pieza' || unidad === 'pza' || unidad === 'pz') {
+
+            cantidadInput.attr('step', '1');
+            cantidadInput.attr('min', '1');
+
+            // Quitar decimales si tenía
+            let valor = parseFloat(cantidadInput.val());
+            cantidadInput.val(Math.round(valor));
+
+        } 
+        // Si es METRO → decimales
+        else if (unidad === 'metro' || unidad === 'm' || unidad === 'mts') {
+
+            cantidadInput.attr('step', '0.01');
+            cantidadInput.attr('min', '0.01');
+
+        }
+
+    });
 });
 </script>
 @endsection
