@@ -26,6 +26,9 @@ class BodegaController extends Controller
      */
     public function create()
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
         return view('bodegas.create');
     }
 
@@ -34,6 +37,10 @@ class BodegaController extends Controller
      */
     public function store(StoreBodegaRequest $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         Bodega::create($request->validated());
 
         return redirect()->route('bodegas.index')->with('success', 'Bodega creada correctamente');
@@ -52,6 +59,10 @@ class BodegaController extends Controller
      */
     public function edit(string $id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $bodega = Bodega::findOrFail($id);
         
         return view('bodegas.edit', compact('bodega'));
@@ -62,6 +73,10 @@ class BodegaController extends Controller
      */
     public function update(UpdateBodegaRequest $request, string $id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $bodega = Bodega::findOrFail($id);
 
         $data = $request->validated();

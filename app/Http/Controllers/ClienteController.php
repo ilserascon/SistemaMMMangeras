@@ -23,11 +23,19 @@ class ClienteController extends Controller
 
     public function create()
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         return view('clientes.create');
     }
 
     public function store(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         try {
             $request->validate([
                 'nombre' => 'required|unique:clientes,nombre',
@@ -44,12 +52,20 @@ class ClienteController extends Controller
 
     public function edit($id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $cliente = Cliente::findOrFail($id);
         return view('clientes.edit', compact('cliente'));
     }
 
     public function update(Request $request, $id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+        
         $request->validate([
             'nombre' => [
                 'required',

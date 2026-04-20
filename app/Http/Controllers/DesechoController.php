@@ -45,6 +45,10 @@ class DesechoController extends Controller
      */
     public function create()
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $bodegas = Bodega::all();
 
         return view('desechos.create', compact('bodegas'));
@@ -55,6 +59,10 @@ class DesechoController extends Controller
      */
     public function store(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         DB::transaction(function () use ($request) {
 
             $movimiento = Movimiento::create([
@@ -139,6 +147,10 @@ class DesechoController extends Controller
 
     public function cancelar($id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+        
         DB::beginTransaction();
 
         try {
