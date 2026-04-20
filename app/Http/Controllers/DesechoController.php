@@ -81,6 +81,17 @@ class DesechoController extends Controller
                 $productoId = $p['producto_id'];
                 $cantidad = $p['cantidad'];
 
+                $prod = Producto::find($productoId);
+
+                if (strtolower($prod->unidad) == 'pieza') {
+
+                    if (floor($cantidad) != $cantidad) {
+                        return back()->with('error',
+                            'La cantidad para productos por PIEZA debe ser entera');
+                    }
+
+                }
+
                 // 🔐 Validar inventario
                 $inventario = Inventario::where('producto_id', $productoId)
                     ->where('bodega_id', $request->bodega_id)

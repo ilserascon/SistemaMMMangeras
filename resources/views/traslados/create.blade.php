@@ -140,7 +140,10 @@ $('#btnAgregarProducto').click(function(){
             </td>
 
             <td>
-                <input type="number" step="0.01"
+                <input type="number"
+                    step="1"
+                    min="1"
+                    value="1"
                     name="productos[${index}][cantidad]" 
                     class="form-control cantidadProducto" required>
             </td>
@@ -186,11 +189,35 @@ $(document).on('blur', '.codigoProducto', function(){
             bodega_id: bodegaOrigen
         },
         success: function(response){ 
+
             row.find('.productoId').val(response.id);
             row.find('.descripcionProducto').text(response.descripcion);
+
             row.find('.stockProducto')
                 .text(response.stock)
                 .attr('data-stock', response.stock);
+
+            // 🔹 Ajustar tipo de cantidad según unidad
+            let cantidadInput = row.find('.cantidadProducto');
+
+            let unidad = response.unidad.toLowerCase();
+
+            if (unidad.includes('PIEZA') || unidad.includes('PZA')) {
+
+                cantidadInput.attr('step', '1');
+                cantidadInput.attr('min', '1');
+
+                // Redondear si tenía decimales
+                let valor = parseFloat(cantidadInput.val()) || 1;
+                cantidadInput.val(Math.round(valor));
+
+            } 
+            else if (unidad.includes('metro') || unidad === 'm') {
+
+                cantidadInput.attr('step', '0.01');
+                cantidadInput.attr('min', '0.01');
+
+            }
 
         },
         error: function(){

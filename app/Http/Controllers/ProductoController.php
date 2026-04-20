@@ -118,6 +118,7 @@ class ProductoController extends Controller
         return response()->json([
             'id' => $producto->id,
             'descripcion' => $producto->descripcion,
+            'unidad' => $producto->unidad,
             'stock' => $stock,
             'precio' => $producto->precio
         ]);

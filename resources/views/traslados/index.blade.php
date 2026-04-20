@@ -220,24 +220,56 @@ $('.perdidoBtn').click(function(){
     let id = $(this).data('id');
 
     Swal.fire({
-        title: '¿Marcar como perdido?',
-        text: 'Este traslado se registrará como pérdida.',
+        title: 'Confirmación requerida',
+        text: 'Ingrese la contraseña del administrador para marcar como perdido.',
+        input: 'password',
+        inputPlaceholder: 'Contraseña',
         icon: 'error',
         showCancelButton: true,
-        confirmButtonText: 'Sí, marcar perdido'
+        confirmButtonText: 'Sí, marcar perdido',
+        cancelButtonText: 'Cancelar',
+        inputAttributes: {
+            autocapitalize: 'off',
+            autocorrect: 'off'
+        }
     }).then((result) => {
 
         if(result.isConfirmed){
 
-            let form = $('<form>', {
-                method: 'POST',
-                action: '/traslados/' + id + '/perdido'
+            let password = result.value;
+
+            
+            $.ajax({
+                url: "{{ route('validar.password.admin') }}",
+                method: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    password: password
+                },
+                success: function(response){
+
+                    if(response.success){
+
+                        let form = $('<form>', {
+                            method: 'POST',
+                            action: '/traslados/' + id + '/perdido'
+                        });
+
+                        form.append('@csrf');
+
+                        $('body').append(form);
+                        form.submit();
+                    }else{
+
+                        Swal.fire(
+                            'Error',
+                            'Contraseña incorrecta',
+                            'error'
+                        );
+
+                    }
+                }
             });
-
-            form.append('@csrf');
-
-            $('body').append(form);
-            form.submit();
         }
 
     });
