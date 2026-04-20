@@ -40,6 +40,33 @@ Auth::routes();
 Route::middleware(['auth'])->group(function () {
     Route::middleware(['is_admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::resource('users', App\Http\Controllers\Admin\UserController::class);
+
+        Route::post('facturas/{factura}/cancelar', [FacturaController::class, 'cancelar'])->name('facturas.cancelar');
+        
+        Route::post('/ventas/{venta}/estado', [VentaController::class, 'updateEstado'])
+            ->name('ventas.updateEstado');
+        Route::post('/traslados/{traslado}/estado', [TrasladoController::class, 'updateEstado'])
+            ->name('traslados.updateEstado');
+        
+        Route::post('facturas/manual/store', [FacturaController::class, 'storeManual'])
+            ->name('facturas.storeManual');
+
+        Route::post('/facturas/{factura}/traslado', [TrasladoController::class, 'storeFromFactura'])
+            ->name('traslados.storeFromFactura');
+            
+        Route::post('/importar-productos', [ProductoController::class, 'import'])->name('productos.import');
+        
+        Route::post('/desechos/{desecho}/cancelar', [DesechoController::class, 'cancelar'])
+            ->name('desechos.cancelar');
+
+        Route::post('/validar-password-admin', [App\Http\Controllers\Admin\UserController::class, 'validarPasswordAdmin'])
+            ->name('validar.password.admin');
+
+        Route::post('/traslados/{id}/recibir', [TrasladoController::class, 'recibir'])
+            ->name('traslados.recibir');
+
+        Route::post('/traslados/{id}/perdido', [TrasladoController::class, 'perdido'])
+            ->name('traslados.perdido');
     });
 
     Route::resource('bodegas', BodegaController::class);
@@ -47,51 +74,29 @@ Route::middleware(['auth'])->group(function () {
         ->name('productos.buscar');
     Route::resource('productos', ProductoController::class);
     Route::resource('facturas', FacturaController::class);
-    Route::post('facturas/{factura}/cancelar', [FacturaController::class, 'cancelar'])
-        ->name('facturas.cancelar');
     Route::resource('inventarios', InventarioController::class);
-    //Route::get('/traslados/{movimiento}', [TrasladoController::class, 'show'])
-        //->name('traslados.show');
     Route::resource('traslados', TrasladoController::class);
     Route::resource('devoluciones', DevolucionController::class);
     Route::resource('ventas', VentaController::class);
-
-    Route::post('/ventas/{venta}/estado', [VentaController::class, 'updateEstado'])
-        ->name('ventas.updateEstado');
-
-    Route::post('/traslados/{traslado}/estado', [TrasladoController::class, 'updateEstado'])
-        ->name('traslados.updateEstado');
-
-    Route::middleware(['auth'])->group(function () {
-        Route::get('facturas/manual/create', [FacturaController::class, 'createManual'])
-            ->name('facturas.createManual');
-        Route::post('facturas/manual/store', [FacturaController::class, 'storeManual'])
-            ->name('facturas.storeManual');
-    });
-    Route::post('facturas/xml', 
-        [FacturaController::class, 'cargarXml']
-    )->name('facturas.cargarXml');
-
     Route::resource('clientes', ClienteController::class);
+    Route::resource('desechos', DesechoController::class);
 
     Route::get('productos/{producto}/historial', [ProductoController::class, 'historial'])
         ->name('productos.historial');
-
     Route::get('productos/{producto}/bodegas', [ProductoController::class, 'bodegas'])
     ->name('productos.bodegas');
-
     Route::get('productos/{producto}/movimientos', [ProductoController::class, 'movimientos'])
         ->name('productos.movimientos');
-
+    
+    Route::get('/importar-productos', [ProductoController::class, 'importView'])->name('productos.import.view');
+        
+    Route::get('facturas/manual/create', [FacturaController::class, 'createManual'])
+        ->name('facturas.createManual');
+    
     Route::get('/facturas/{factura}/traslado', [TrasladoController::class, 'createFromFactura'])
         ->name('traslados.fromFactura');
-
-    Route::post('/facturas/{factura}/traslado', [TrasladoController::class, 'storeFromFactura'])
-        ->name('traslados.storeFromFactura');
-
-    Route::get('/importar-productos', [ProductoController::class, 'importView'])->name('productos.import.view');
-
-    Route::post('/importar-productos', [ProductoController::class, 'import'])->name('productos.import');
+        
+    Route::post('facturas/xml', [FacturaController::class, 'cargarXml'])->name('facturas.cargarXml');
 
     Route::get(
         '/home',
@@ -102,17 +107,4 @@ Route::middleware(['auth'])->group(function () {
         [InventarioController::class, 'export']
     )->name('inventarios.export');
 
-    Route::resource('desechos', DesechoController::class);
-    Route::post('/desechos/{desecho}/cancelar',
-        [DesechoController::class, 'cancelar'])
-        ->name('desechos.cancelar');
-
-    Route::post('/validar-password-admin', [App\Http\Controllers\Admin\UserController::class, 'validarPasswordAdmin'])
-    ->name('validar.password.admin');
-
-    Route::post('/traslados/{id}/recibir', [TrasladoController::class, 'recibir'])
-    ->name('traslados.recibir');
-
-    Route::post('/traslados/{id}/perdido', [TrasladoController::class, 'perdido'])
-        ->name('traslados.perdido');
 });

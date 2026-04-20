@@ -32,6 +32,9 @@ class VentaController extends Controller
 
     public function create()
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
 
         $bodegas = Bodega::where('id', '!=', 1)->get(); // Excluir bodega central
         $clientes = Cliente::all();    
@@ -41,6 +44,10 @@ class VentaController extends Controller
 
     public function store(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         DB::transaction(function () use ($request) {
 
             $rutaComprobante = null;
@@ -140,6 +147,10 @@ class VentaController extends Controller
 
     public function updateEstado(Request $request, Venta $venta)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+        
         if ($request->estado == 'cancelada') {
 
             DB::transaction(function () use ($venta) {

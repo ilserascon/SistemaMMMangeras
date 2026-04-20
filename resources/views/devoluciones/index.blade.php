@@ -7,9 +7,11 @@
     <div class="section-header">
         <h1>Devoluciones</h1>
         <div class="section-header-button ml-auto">
+            @if(auth()->user()->esAdministrador())
             <a href="{{ route('devoluciones.create') }}" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Nueva Devolución
             </a>
+            @endif
         </div>
     </div>
 

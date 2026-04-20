@@ -36,6 +36,10 @@ class TrasladoController extends Controller
 
     public function create()
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $bodegasOrigen = Bodega::where('inhabilitado', 0)->get();
         $bodegasDestino = Bodega::where('inhabilitado', 0)->where('id', '!=', 1)->get();
 
@@ -44,6 +48,10 @@ class TrasladoController extends Controller
 
     public function store(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         try {
             if ($request->bodega_origen_id == $request->bodega_destino_id) {
                 throw new \Exception('La bodega de origen y destino no pueden ser la misma.');
@@ -115,6 +123,10 @@ class TrasladoController extends Controller
 
     public function createFromFactura($id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $factura = Factura::with('detalles.producto')->findOrFail($id);
         $bodegas = Bodega::where('inhabilitado', 0)->where('id', '!=', 1)->get();
 
@@ -133,6 +145,10 @@ class TrasladoController extends Controller
 
     public function storeFromFactura(Request $request, $facturaId)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         try {
             $factura = Factura::with('detalles')->findOrFail($facturaId);
 
@@ -195,6 +211,10 @@ class TrasladoController extends Controller
 
     public function updateEstado(Request $request, Movimiento $traslado)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         if ($request->estado == 'cancelada') {
 
             DB::transaction(function () use ($traslado) {
@@ -230,6 +250,10 @@ class TrasladoController extends Controller
 
     public function recibir($id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         try {
 
             DB::transaction(function () use ($id) {
@@ -275,6 +299,10 @@ class TrasladoController extends Controller
 
     public function perdido($id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+        
         try {
 
             DB::transaction(function () use ($id) {

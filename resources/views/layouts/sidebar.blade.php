@@ -9,10 +9,12 @@
     <br><br>
     <ul class="sidebar-menu">
       <li class="menu-header">&nbsp;</li>
-      @if (Auth::check() && Auth::user()->role && Auth::user()->role->nombre === 'Administrador')
+      @if (Auth::check() && Auth::user()->role && auth()->user()->esAdministrador())
         <li class="{{ request()->is('admin/users*') ? 'active' : '' }}">
           <a class="nav-link" href="{{ route('admin.users.index') }}"><i class="fas fa-users"></i> <span>Usuarios</span></a>
         </li>
+      @endif
+      @if (Auth::check() && Auth::user()->role && auth()->user()->esAdministrador() || auth()->user()->esConsultor())
         <li class="{{ request()->is('bodegas*') ? 'active' : '' }}">
           <a class="nav-link" href="{{ route('bodegas.index') }}"><i class="fas fa-warehouse"></i> <span>Bodegas</span></a>
         </li>

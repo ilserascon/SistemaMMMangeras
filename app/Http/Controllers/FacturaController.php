@@ -78,12 +78,20 @@ class FacturaController extends Controller
 
     public function createManual()
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $productos = Producto::all();
         return view('facturas.create_manual', compact('productos'));
     }
 
     public function storeManual(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $request->validate([
             'productos' => 'required|array|min:1'
         ], [
@@ -182,6 +190,10 @@ class FacturaController extends Controller
 
     public function cancelar(Factura $factura)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         try {
             if ($factura->cancelado === 1) {
                 return back()->with('error', 'La factura ya está cancelada.');
@@ -226,6 +238,10 @@ class FacturaController extends Controller
 
     public function cargarXml(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+        
         $request->validate([
             'xml' => 'required|file|mimes:xml'
         ]);

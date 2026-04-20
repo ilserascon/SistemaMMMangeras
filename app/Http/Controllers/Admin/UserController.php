@@ -15,6 +15,10 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $users = User::when($request->name, function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->name . '%');
             })
@@ -33,6 +37,10 @@ class UserController extends Controller
      */
     public function create()
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $roles = Role::all();
         return view('admin.users.create', compact('roles'));
     }
@@ -42,6 +50,10 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $request->validate([
             'name' => 'required',
             'email' => 'required|email|unique:users',
@@ -72,6 +84,10 @@ class UserController extends Controller
      */
     public function edit(string $id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $roles = Role::all();
         $user = User::findOrFail($id); 
         return view('admin.users.edit', compact('user', 'roles'));
@@ -82,6 +98,10 @@ class UserController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $user = User::findOrFail($id); 
 
         $request->validate([
@@ -106,6 +126,10 @@ class UserController extends Controller
      */
     public function destroy(string $id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $user = User::findOrFail($id);
         $user->inhabilitado = true;
         $user->save();
@@ -116,6 +140,10 @@ class UserController extends Controller
 
     public function validarPasswordAdmin(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+        
         $user = User::find(1); // usuario con id 1
 
         if (!$user) {

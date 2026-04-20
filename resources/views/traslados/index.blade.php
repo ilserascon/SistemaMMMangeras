@@ -7,9 +7,11 @@
     <div class="section-header">
         <h1>Traslados</h1>
         <div class="section-header-button ml-auto">
+            @if(auth()->user()->esAdministrador())
             <a href="{{ route('traslados.create') }}" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Nuevo Traslado
             </a>
+            @endif
         </div>
     </div>
 
@@ -133,29 +135,31 @@
                                 title="Ver detalle">
                                     <i class="fas fa-list"></i>
                                 </a> &nbsp;
-                                @if(!$t->cancelado && $t->estatus_traslado == 'enviado')
-                                <button class="btn btn-danger btn-sm cancelarBtn" data-id="{{ $t->id }}">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                                @endif
-                                {{-- RECIBIR --}}
-                                @if($t->estatus_traslado == 'enviado' && !$t->cancelado)
+                                @if(auth()->user()->esAdministrador())
+                                    @if(!$t->cancelado && $t->estatus_traslado == 'enviado')
+                                    <button class="btn btn-danger btn-sm cancelarBtn" data-id="{{ $t->id }}">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    @endif
+                                    {{-- RECIBIR --}}
+                                    @if($t->estatus_traslado == 'enviado' && !$t->cancelado)
 
-                                <button class="btn btn-success btn-sm recibirBtn"
-                                    data-id="{{ $t->id }}"
-                                    title="Recibir traslado">
+                                    <button class="btn btn-success btn-sm recibirBtn"
+                                        data-id="{{ $t->id }}"
+                                        title="Recibir traslado">
 
-                                    <i class="fas fa-check"></i>
+                                        <i class="fas fa-check"></i>
 
-                                </button> 
-                                <button class="btn btn-dark btn-sm perdidoBtn"
-                                    data-id="{{ $t->id }}"
-                                    title="Marcar como perdido">
+                                    </button> 
+                                    <button class="btn btn-dark btn-sm perdidoBtn"
+                                        data-id="{{ $t->id }}"
+                                        title="Marcar como perdido">
 
-                                    <i class="fas fa-exclamation-triangle"></i>
+                                        <i class="fas fa-exclamation-triangle"></i>
 
-                                </button>
+                                    </button>
 
+                                    @endif
                                 @endif
                             </td>
                         </tr>

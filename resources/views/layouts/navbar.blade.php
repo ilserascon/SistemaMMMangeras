@@ -10,6 +10,11 @@
         <div class="d-sm-none d-lg-inline-block" style="color:#000;">Hola, {{ Auth::user()->name }}</div>
       </a>
       <div class="dropdown-menu dropdown-menu-right">
+        
+        <span class="dropdown-item-text">{{ Auth::user()->role ? Auth::user()->role->nombre : 'Sin rol' }}</span>
+
+        <div class="dropdown-divider"></div>
+        
         <a href="{{ route('logout') }}" class="dropdown-item has-icon text-danger"
            onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
           <i class="fas fa-sign-out-alt"></i> Cerrar sesión

@@ -35,6 +35,10 @@ class ProductoController extends Controller
      */
     public function create()
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         return view('productos.create');
     }
 
@@ -43,6 +47,10 @@ class ProductoController extends Controller
      */
     public function store(StoreProductoRequest $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         Producto::create($request->validated());
 
         return redirect()->route('productos.index')->with('success', 'Producto creado correctamente');
@@ -62,6 +70,10 @@ class ProductoController extends Controller
      */
     public function edit(string $id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $producto = Producto::findOrFail($id);
         return view('productos.edit', compact('producto'));
     }
@@ -71,6 +83,10 @@ class ProductoController extends Controller
      */
     public function update(UpdateProductoRequest $request, string $id)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $producto = Producto::findOrFail($id);
         $producto->update($request->validated());
         return redirect()->route('productos.index')->with('success', 'Producto actualizado correctamente');
@@ -138,12 +154,20 @@ class ProductoController extends Controller
 
     public function importView()
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+
         $bodegas = Bodega::all();
         return view('productos.import', compact('bodegas'));
     }
 
     public function import(Request $request)
     {
+        if(auth()->user()->esConsultor()){
+            abort(403);
+        }
+        
         $request->validate([
             'file' => 'required|mimes:xlsx,xls',
             'bodega_id' => 'required'

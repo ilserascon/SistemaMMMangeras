@@ -50,4 +50,14 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class);
     }
+
+    public function esConsultor()
+    {
+        return $this->role->nombre === 'Consultor';
+    }
+
+    public function esAdministrador()
+    {
+        return $this->role->nombre === 'Administrador';
+    }
 }

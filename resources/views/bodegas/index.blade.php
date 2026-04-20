@@ -7,7 +7,9 @@
     <div class="section-header">
         <h1>Bodegas</h1>
         <div class="section-header-button ml-auto">
+        @if(auth()->user()->esAdministrador())
         <a href="{{ route('bodegas.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nueva Bodega</a>
+        @endif
         </div>
     </div>
 
@@ -38,7 +40,9 @@
                             <th>Telefono</th>
                             <th>Encargado</th>
                             <th>Estatus</th>
+                            @if(auth()->user()->esAdministrador())
                             <th width="150">Acciones</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -55,9 +59,11 @@
                                         <span class="badge badge-danger">Inhabilitada</span>
                                     @endif
                                 </td>
+                                @if(auth()->user()->esAdministrador())
                                 <td>
                                     <a href="{{ route('bodegas.edit', $bodega) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Editar</a>
                                 </td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>

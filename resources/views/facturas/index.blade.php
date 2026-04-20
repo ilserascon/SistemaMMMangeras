@@ -7,10 +7,12 @@
     <div class="section-header">
         <h1>Facturas</h1>
         <div class="section-header-button ml-auto">
+            @if(auth()->user()->esAdministrador())
             <a href="{{ route('facturas.createManual') }}" class="btn btn-primary">Registrar Factura Manual</a>
             <button class="btn btn-success" data-toggle="modal" data-target="#modalXml">
                 <i class="fas fa-file-upload"></i> Cargar XML
             </button>
+            @endif
         </div>
     </div>
 
@@ -87,15 +89,17 @@
                                 </td>
                                 <td>
                                     <a href="{{ route('facturas.show', $factura) }}" class="btn btn-info btn-sm" title="Ver Factura"><i class="fas fa-file"></i> </a>
-                                    @if($factura->estado_traslado != 'completo' && !$factura->cancelado)
-                                        <a href="{{ route('traslados.fromFactura', $factura) }}" class="btn btn-success btn-sm" title="Generar Traslado">
-                                            <i class="fas fa-exchange-alt"></i>
-                                        </a>
-                                    @endif
-                                    @if($factura->cancelado == 0 || $factura->estado_traslado == 'completo' || $factura->estado_traslado == 'parcial')
-                                        <button class="btn btn-danger btn-sm btn-cancelar" data-id="{{ $factura->id }}" data-folio="{{ $factura->folio }}" title="Cancelar Factura">
-                                            <i class="fas fa-times"></i>
-                                        </button>
+                                    @if(auth()->user()->esAdministrador())
+                                        @if($factura->estado_traslado != 'completo' && !$factura->cancelado)
+                                            <a href="{{ route('traslados.fromFactura', $factura) }}" class="btn btn-success btn-sm" title="Generar Traslado">
+                                                <i class="fas fa-exchange-alt"></i>
+                                            </a>
+                                        @endif
+                                        @if($factura->cancelado == 0 || $factura->estado_traslado == 'completo' || $factura->estado_traslado == 'parcial')
+                                            <button class="btn btn-danger btn-sm btn-cancelar" data-id="{{ $factura->id }}" data-folio="{{ $factura->folio }}" title="Cancelar Factura">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        @endif
                                     @endif
                                 </td>
                             </tr>
