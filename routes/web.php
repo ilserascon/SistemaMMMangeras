@@ -41,10 +41,11 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['is_admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::resource('users', App\Http\Controllers\Admin\UserController::class);
 
-        Route::post('/validar-password-admin', [App\Http\Controllers\Admin\UserController::class, 'validarPasswordAdmin'])
-            ->name('validar.password.admin');
     });
 
+    Route::post('/validar-password-admin', [App\Http\Controllers\Admin\UserController::class, 'validarPasswordAdmin'])
+        ->name('validar.password.admin');
+        
     Route::resource('bodegas', BodegaController::class);
     Route::get('/productos/buscar', [ProductoController::class, 'buscar'])
         ->name('productos.buscar');

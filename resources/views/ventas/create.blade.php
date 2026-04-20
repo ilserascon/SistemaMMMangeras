@@ -17,7 +17,19 @@
 
 <div class="row">
 
-<div class="col-md-4">
+<div class="col-md-6">
+<label>Folio</label>
+<input type="text" name="folio" class="form-control" required>
+</div>
+
+<div class="col-md-6">
+<label>Fecha de Venta</label>
+<input type="date" name="fecha" class="form-control" required>
+</div>
+</div>
+
+<div class="row mt-3">
+<div class="col-md-6">
 <label>Bodega</label>
 <select name="bodega_id" id="bodegaSelect" class="form-control" required>
     <option value="">Seleccione</option>
@@ -27,7 +39,7 @@
 </select>
 </div>
 
-<div class="col-md-4">
+<div class="col-md-6">
 <label>Cliente</label>
 <select name="cliente_id" id="clienteSelect" class="form-control" required>
     <option value="">Seleccione</option>
@@ -35,11 +47,6 @@
         <option value="{{ $c->id }}">{{ $c->nombre }}</option>  
     @endforeach
 </select>
-</div>
-
-<div class="col-md-4">
-<label>Folio</label>
-<input type="text" name="folio" class="form-control" required>
 </div>
 
 </div>

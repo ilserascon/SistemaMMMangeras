@@ -80,7 +80,7 @@ class VentaController extends Controller
                 'cliente_id' => $request->cliente_id,
                 'bodega_id' => $request->bodega_id,
                 'folio' => $request->folio,
-                'fecha' => now(),
+                'fecha' => $request->fecha,
                 'total' => 0,
                 'estado' => 'pendiente',
                 'observacion' => $request->observacion,
