@@ -142,10 +142,12 @@ class TrasladoController extends Controller
         $bodegas = Bodega::where('inhabilitado', 0)->where('id', '!=', 1)->get();
 
         foreach ($factura->detalles as $detalle) {
-
+        
             $trasladado = DB::table('movimientos_detalle')
+                ->join('movimientos', 'movimientos_detalle.movimiento_id', '=', 'movimientos.id')
                 ->where('factura_detalle_id', $detalle->id)
                 ->where('producto_id', $detalle->producto_id)
+                ->whereNotIn('movimientos.estatus_traslado', ['cancelado', 'perdido'])
                 ->sum('cantidad');
 
             $detalle->pendiente = $detalle->cantidad - $trasladado;

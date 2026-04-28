@@ -39,7 +39,9 @@
                     <table class="table table-bordered">
                     <thead>
                     <tr>
-                        <th>Seleccionar</th>
+                        <th>
+                            <input type="checkbox" id="checkTodos">
+                        </th>
                         <th>Código</th>
                         <th>Descripción</th>
                         <th>Cantidad Factura</th>
@@ -69,6 +71,7 @@
                                 class="form-control cantidadInput"
                                 step="0.01"
                                 max="{{ $detalle->pendiente }}"
+                                value="{{ $detalle->pendiente }}"
                                 disabled>
 
                             <input type="hidden"
@@ -99,9 +102,55 @@ $(document).on('change', '.checkProducto', function(){
     let input = row.find('.cantidadInput');
 
     if($(this).is(':checked')){
+
         input.prop('disabled', false);
+
+        // Tomar la cantidad pendiente desde max
+        let pendiente = input.attr('max');
+
+        input.val(pendiente);
+
     }else{
+
         input.prop('disabled', true).val('');
+
+    }
+
+});
+
+$(document).on('change', '#checkTodos', function(){
+
+    let checked = $(this).is(':checked');
+
+    $('.checkProducto').each(function(){
+
+        let row = $(this).closest('tr');
+        let input = row.find('.cantidadInput');
+
+        $(this).prop('checked', checked);
+
+        if(checked){
+
+            input.prop('disabled', false);
+
+            let pendiente = input.attr('max');
+
+            input.val(pendiente);
+
+        }else{
+
+            input.prop('disabled', true).val('');
+
+        }
+
+    });
+
+});
+
+$(document).on('change', '.checkProducto', function(){
+
+    if(!$(this).is(':checked')){
+        $('#checkTodos').prop('checked', false);
     }
 
 });

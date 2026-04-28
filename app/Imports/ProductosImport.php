@@ -4,6 +4,8 @@ namespace App\Imports;
 
 use App\Models\Producto;
 use App\Models\Inventario;
+use App\Models\Movimiento;
+use App\Models\MovimientoDetalle;
 use App\Models\ProductoPrecio;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -19,6 +21,16 @@ class ProductosImport implements ToCollection
 
     public function collection(Collection $rows)
     {
+        
+        //Registrar moviminiento de inventario como tipo "Entrada" con la cantidad importada
+        $movimiento = Movimiento::create([
+            'tipo' => 'Entrada',
+            'bodega_destino_id' => $this->bodegaId,
+            'user_id' => auth()->id(),
+            'fecha' => now(),
+            'observacion' => 'Importación de productos'
+        ]);
+
         foreach ($rows as $index => $row) {
 
             if ($index == 0) continue; // saltar encabezado
@@ -60,6 +72,14 @@ class ProductosImport implements ToCollection
 
             $inventario->cantidad = ($inventario->cantidad ?? 0) + $stock;
             $inventario->save();
+
+            // 📄 Detalle de movimiento
+            MovimientoDetalle::create([
+                'movimiento_id' => $movimiento->id,
+                'producto_id' => $producto->id,
+                'cantidad' => $stock
+            ]);
+
         }
     }
 }
