@@ -147,7 +147,7 @@ class TrasladoController extends Controller
                 ->join('movimientos', 'movimientos_detalle.movimiento_id', '=', 'movimientos.id')
                 ->where('factura_detalle_id', $detalle->id)
                 ->where('producto_id', $detalle->producto_id)
-                ->whereNotIn('movimientos.estatus_traslado', ['cancelado', 'perdido'])
+                ->whereNotIn('movimientos.estatus_traslado', ['cancelado'])
                 ->sum('cantidad');
 
             $detalle->pendiente = $detalle->cantidad - $trasladado;
