@@ -52,18 +52,20 @@ class TrasladoController extends Controller
             abort(403);
         }
 
+        $request->validate([
+            'bodega_origen_id' => 'required|different:bodega_destino_id',
+            'bodega_destino_id' => 'required',
+            'fecha' => 'required|date|before_or_equal:today',
+            'observacion' => 'nullable|string',
+            'productos' => 'required|array|min:1',
+            'productos.*.producto_id' => 'required|exists:productos,id',
+            'productos.*.cantidad' => 'required|numeric|min:0.01'
+        ]);
+
         try {
             if ($request->bodega_origen_id == $request->bodega_destino_id) {
                 throw new \Exception('La bodega de origen y destino no pueden ser la misma.');
             }
-
-             $request->validate([
-                'bodega_origen_id' => 'required|different:bodega_destino_id',
-                'bodega_destino_id' => 'required',
-                'productos' => 'required|array|min:1',
-                'productos.*.producto_id' => 'required|exists:productos,id',
-                'productos.*.cantidad' => 'required|numeric|min:0.01'
-            ]);
 
              $movimiento = null;
 
@@ -74,7 +76,8 @@ class TrasladoController extends Controller
                     'estatus_traslado' => 'enviado',
                     'bodega_origen_id' => $request->bodega_origen_id,
                     'bodega_destino_id' => $request->bodega_destino_id,
-                    'fecha' => now(),
+                    'fecha' => $request->fecha,
+                    'observacion' => $request->observacion,
                     'user_id' => auth()->id()
                 ]);
 
@@ -130,6 +133,36 @@ class TrasladoController extends Controller
         ])->findOrFail($id);
 
         return view('traslados.show', compact('traslado'));
+    }
+
+    public function edit(Movimiento $traslado)
+    {
+        if (auth()->user()->esConsultor() || $traslado->estatus_traslado !== 'enviado' || $traslado->cancelado) {
+            abort(403);
+        }
+
+        $traslado->load(['movimientoDetalles.producto', 'bodegaOrigen', 'bodegaDestino', 'user']);
+
+        return view('traslados.edit', compact('traslado'));
+    }
+
+    public function update(Request $request, Movimiento $traslado)
+    {
+        if (auth()->user()->esConsultor() || $traslado->estatus_traslado !== 'enviado' || $traslado->cancelado) {
+            abort(403);
+        }
+
+        $request->validate([
+            'fecha' => 'required|date|before_or_equal:today',
+            'observacion' => 'nullable|string',
+        ]);
+
+        $traslado->update([
+            'fecha' => $request->fecha,
+            'observacion' => $request->observacion,
+        ]);
+
+        return redirect()->route('traslados.show', $traslado)->with('success', 'Traslado actualizado correctamente.');
     }
 
     public function createFromFactura($id)

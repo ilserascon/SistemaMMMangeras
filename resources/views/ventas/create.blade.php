@@ -28,7 +28,7 @@
 
 <div class="col-md-6">
 <label>Fecha de Venta</label>
-<input type="date" name="fecha" class="form-control" required>
+<input type="date" name="fecha" class="form-control" required max="{{ date('Y-m-d') }}">
 </div>
 </div>
 
