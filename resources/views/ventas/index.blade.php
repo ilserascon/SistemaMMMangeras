@@ -92,8 +92,11 @@
                                 <a href="{{ route('ventas.show', $v) }}" class="btn btn-info btn-sm">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                @if(auth()->user()->esAdministrador())
-                                    @if($v->estado == 'pendiente')
+
+                                @if(auth()->user()->esAdministrador() && $v->estado == 'pendiente')
+                                    <a href="{{ route('ventas.edit', $v) }}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
 
                                     <button class="btn btn-success btn-sm pagarBtn" data-id="{{ $v->id }}">
                                         <i class="fas fa-check"></i>
@@ -102,8 +105,6 @@
                                     <button class="btn btn-danger btn-sm cancelarBtn" data-id="{{ $v->id }}">
                                         <i class="fas fa-times"></i>
                                     </button>
-
-                                    @endif
                                 @endif
                             </td>
                         </tr>

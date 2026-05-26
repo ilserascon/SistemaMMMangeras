@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Venta;
 use App\Models\Inventario;
 use App\Models\Movimiento;
+use App\Models\VentasDetalle;
 use App\Models\Producto;
 use App\Models\Bodega;
 use App\Models\Cliente;
@@ -47,6 +48,17 @@ class VentaController extends Controller
         if(auth()->user()->esConsultor()){
             abort(403);
         }
+
+        $request->validate([
+            'cliente_id' => 'required|exists:clientes,id',
+            'bodega_id' => 'required|exists:bodegas,id',
+            'folio' => 'required|string',
+            'fecha' => 'required|date|before_or_equal:today',
+            'observacion' => 'nullable|string',
+            'productos' => 'required|array|min:1',
+            'productos.*.producto_id' => 'required|exists:productos,id',
+            'productos.*.cantidad' => 'required|numeric|min:0.01',
+        ]);
 
         try {
             DB::transaction(function () use ($request) {
@@ -196,6 +208,36 @@ class VentaController extends Controller
         }
 
         return back()->with('success', 'Estado actualizado');
+    }
+
+    public function edit(Venta $venta)
+    {
+        if (auth()->user()->esConsultor() || $venta->estado !== 'pendiente') {
+            abort(403);
+        }
+
+        $venta->load('detalles.producto');
+
+        return view('ventas.edit', compact('venta'));
+    }
+
+    public function update(Request $request, Venta $venta)
+    {
+        if (auth()->user()->esConsultor() || $venta->estado !== 'pendiente') {
+            abort(403);
+        }
+
+        $request->validate([
+            'fecha' => 'required|date|before_or_equal:today',
+            'observacion' => 'nullable|string',
+        ]);
+
+        $venta->update([
+            'fecha' => $request->fecha,
+            'observacion' => $request->observacion,
+        ]);
+
+        return redirect()->route('ventas.index')->with('success', 'Venta actualizada correctamente');
     }
 
     public function show($id)

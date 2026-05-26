@@ -50,6 +50,24 @@
 
                         </div>
                     </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Fecha del Traslado</label>
+                                <input type="date" name="fecha" class="form-control" required
+                                    value="{{ old('fecha', date('Y-m-d')) }}"
+                                    max="{{ date('Y-m-d') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Observación</label>
+                                <textarea name="observacion" class="form-control" rows="3">{{ old('observacion') }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
                     <hr>
                     <div class="row col-md-12">
 

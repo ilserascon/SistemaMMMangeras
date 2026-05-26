@@ -12,6 +12,11 @@
         <h1>Traslado #{{ $traslado->id }}</h1>
         
         <div class="section-header-button ml-auto">
+            @if(auth()->user()->esAdministrador() && !$traslado->cancelado && $traslado->estatus_traslado == 'enviado')
+                <a href="{{ route('traslados.edit', $traslado) }}" class="btn btn-primary mr-2">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+            @endif
             <a href="{{ route('traslados.index') }}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Volver
             </a>
@@ -46,7 +51,12 @@
 
                 <div class="col-md-4">
                     <strong>Fecha:</strong><br>
-                    {{ $traslado->created_at->format('d/m/Y H:i') }}
+                    {{ \Carbon\Carbon::parse($traslado->fecha)->format('d/m/Y') }}
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Observación:</strong><br>
+                    {{ $traslado->observacion ?? '-' }}
                 </div>
 
                 <div class="col-md-4">

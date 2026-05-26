@@ -135,14 +135,16 @@
                                 title="Ver detalle">
                                     <i class="fas fa-list"></i>
                                 </a> &nbsp;
-                                @if(auth()->user()->esAdministrador())
-                                    @if(!$t->cancelado && $t->estatus_traslado == 'enviado')
+                                @if(auth()->user()->esAdministrador() && !$t->cancelado && $t->estatus_traslado == 'enviado')
+                                    <a href="{{ route('traslados.edit', $t) }}" class="btn btn-primary btn-sm" title="Editar traslado">
+                                        <i class="fas fa-edit"></i>
+                                    </a> &nbsp;
                                     <button class="btn btn-danger btn-sm cancelarBtn" data-id="{{ $t->id }}">
                                         <i class="fas fa-times"></i>
                                     </button>
-                                    @endif
-                                    {{-- RECIBIR --}}
-                                    @if($t->estatus_traslado == 'enviado' && !$t->cancelado)
+                                @endif
+                                {{-- RECIBIR --}}
+                                @if($t->estatus_traslado == 'enviado' && !$t->cancelado)
 
                                     <button class="btn btn-success btn-sm recibirBtn"
                                         data-id="{{ $t->id }}"
@@ -159,7 +161,6 @@
 
                                     </button>
 
-                                    @endif
                                 @endif
                             </td>
                         </tr>
