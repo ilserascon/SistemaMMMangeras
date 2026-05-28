@@ -7,8 +7,10 @@ use App\Models\FacturaDetalle;
 use App\Models\Producto;
 use App\Models\Inventario;
 use App\Models\Movimiento;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class FacturaController extends Controller
 {
@@ -93,11 +95,19 @@ class FacturaController extends Controller
         }
 
         $request->validate([
-            'productos' => 'required|array|min:1'
+            'productos' => 'required|array|min:1',
+            'password_admin' => 'required|string'
         ], [
             'productos.required' => 'Debe registrar al menos un producto.',
-            'productos.min' => 'Debe registrar al menos un producto.'
+            'productos.min' => 'Debe registrar al menos un producto.',
+            'password_admin.required' => 'La contraseña del usuario ID 1 es obligatoria.'
         ]);
+
+        $userAdmin = User::find(1);
+
+        if (!$userAdmin || !Hash::check($request->password_admin, $userAdmin->password)) {
+            return back()->withInput()->with('error', 'Contraseña inválida para el usuario ID 1.');
+        }
 
         $factura = null;
 

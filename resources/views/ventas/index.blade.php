@@ -36,6 +36,18 @@
                     </div>
 
                     <div class="col-md-3">
+                        <label>Bodega</label>
+                        <select name="bodega_id" class="form-control">
+                            <option value="">Todas</option>
+                            @foreach($bodegas as $bodega)
+                                <option value="{{ $bodega->id }}" {{ request('bodega_id') == $bodega->id ? 'selected' : '' }}>
+                                    {{ $bodega->nombre }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
                         <label>Fecha Inicio</label>
                         <input type="date" name="fecha_inicio" class="form-control" value="{{ request('fecha_inicio') }}">
                     </div>
@@ -45,11 +57,15 @@
                         <input type="date" name="fecha_fin" class="form-control" value="{{ request('fecha_fin') }}">
                     </div>
 
+                </div>
+
+                <div class="row mt-3">
                     <div class="col-md-3 d-flex align-items-end">
-                        <button class="btn btn-primary w-100">Filtrar</button>&nbsp;
+                        <button class="btn btn-primary w-100">Filtrar</button>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
                         <a href="{{ route('ventas.index') }}" class="btn btn-secondary w-100">Limpiar</a>
                     </div>
-
                 </div>
             </form>
 

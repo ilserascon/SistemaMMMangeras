@@ -16,10 +16,15 @@ class VentaController extends Controller
 {
     public function index(Request $request)
     {
+        $bodegas = Bodega::where('id', '!=', 1)->get();
         $query = Venta::with(['cliente','bodega','user']);
 
         if ($request->filled('cliente_id')) {
             $query->where('cliente_id', $request->cliente_id);
+        }
+
+        if ($request->filled('bodega_id')) {
+            $query->where('bodega_id', $request->bodega_id);
         }
 
         if ($request->filled('fecha_inicio') && $request->filled('fecha_fin')) {
@@ -28,7 +33,7 @@ class VentaController extends Controller
 
         $ventas = $query->latest()->paginate(10);
 
-        return view('ventas.index', compact('ventas'));
+        return view('ventas.index', compact('ventas', 'bodegas'));
     }
 
     public function create()
