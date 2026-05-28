@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Exports\VentasExport;
 use App\Models\Venta;
 use App\Models\Inventario;
 use App\Models\Movimiento;
@@ -11,6 +12,7 @@ use App\Models\Producto;
 use App\Models\Bodega;
 use App\Models\Cliente;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 class VentaController extends Controller
 {
@@ -34,6 +36,19 @@ class VentaController extends Controller
         $ventas = $query->latest()->paginate(10);
 
         return view('ventas.index', compact('ventas', 'bodegas'));
+    }
+
+    public function export(Request $request)
+    {
+        return Excel::download(
+            new VentasExport(
+                $request->bodega_id,
+                $request->cliente_id,
+                $request->fecha_inicio,
+                $request->fecha_fin
+            ),
+            'ventas.xlsx'
+        );
     }
 
     public function create()
