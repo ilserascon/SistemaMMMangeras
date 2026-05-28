@@ -82,9 +82,10 @@
                                 <table class="table table-bordered" id="tablaProductos">
                                     <thead class="thead-light">
                                         <tr>
-                                            <th width="15%">Código</th>
-                                            <th width="35%">Descripción</th>
+                                            <th width="12%">Código</th>
+                                            <th width="33%">Descripción</th>
                                             <th width="10%">Stock</th>
+                                            <th width="15%">Precio</th>
                                             <th width="15%">Cantidad</th>
                                             <th width="5%"></th>
                                         </tr>
@@ -158,6 +159,10 @@ $('#btnAgregarProducto').click(function(){
             </td>
 
             <td>
+                $<span class="precioProducto">0.00</span>
+            </td>
+
+            <td>
                 <input type="number"
                     step="1"
                     min="1"
@@ -214,6 +219,12 @@ $(document).on('blur', '.codigoProducto', function(){
             row.find('.stockProducto')
                 .text(response.stock)
                 .attr('data-stock', response.stock);
+
+            // Rellenar precio (si viene)
+            if(typeof response.precio !== 'undefined'){
+                let precio = parseFloat(response.precio) || 0;
+                row.find('.precioProducto').text(precio.toFixed(2));
+            }
 
             // 🔹 Ajustar tipo de cantidad según unidad
             let cantidadInput = row.find('.cantidadProducto');
@@ -281,11 +292,53 @@ $('select[name="bodega_origen_id"]').change(function(){
                 row.find('.stockProducto')
                     .text(response.stock)
                     .attr('data-stock', response.stock);
+                if(typeof response.precio !== 'undefined'){
+                    let precio = parseFloat(response.precio) || 0;
+                    row.find('.precioProducto').text(precio.toFixed(2));
+                }
             }
         });
 
     });
 
+});
+
+$('form').submit(function(event){
+    event.preventDefault();
+
+    let totalCantidad = 0;
+    let totalPrecio = 0;
+    let tieneProductos = false;
+    let formulario = this;
+
+    $('#tablaProductos tbody tr').each(function(){
+        let cantidad = parseFloat($(this).find('.cantidadProducto').val()) || 0;
+        let precio = parseFloat($(this).find('.precioProducto').text()) || 0;
+
+        if(cantidad > 0){
+            tieneProductos = true;
+            totalCantidad += cantidad;
+            totalPrecio += cantidad * precio;
+        }
+    });
+
+    if(!tieneProductos){
+        Swal.fire('Error', 'Debe agregar al menos un producto con cantidad válida antes de guardar.', 'error');
+        return;
+    }
+
+    Swal.fire({
+        icon: 'question',
+        title: 'Confirmar traslado',
+        html: `¿Desea guardar el traslado?<br><strong>Cantidad total:</strong> ${totalCantidad}<br><strong>Precio total:</strong> $${totalPrecio.toFixed(2)}`,
+        showCancelButton: true,
+        confirmButtonText: 'Sí, guardar',
+        cancelButtonText: 'No, cancelar',
+    }).then((result) => {
+        if(result.isConfirmed){
+            formulario.submit();
+        }
+    });
 });
 </script>
 @endsection
