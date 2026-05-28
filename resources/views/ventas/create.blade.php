@@ -114,9 +114,31 @@
 $('form').submit(function(e){
     e.preventDefault();
 
+    let totalCantidad = 0;
+    let totalPrecio = 0;
+    let tieneProductos = false;
+    let filas = $('#tablaProductos tbody tr');
+
+    filas.each(function(){
+        let cantidad = parseFloat($(this).find('.cantidad').val()) || 0;
+        let precio = parseFloat($(this).find('.precio').val()) || 0;
+
+        if(cantidad > 0){
+            tieneProductos = true;
+            totalCantidad += cantidad;
+            totalPrecio += cantidad * precio;
+        }
+    });
+
+    if(!tieneProductos){
+        Swal.fire('Error', 'Agrega al menos un producto con cantidad válida antes de guardar.', 'error');
+        return;
+    }
+
     Swal.fire({
         title: '¿Está seguro de guardar esta venta?',
         icon: 'question',
+        html: `Cantidad total: <strong>${totalCantidad}</strong><br>Precio total: <strong>$${totalPrecio.toFixed(2)}</strong>`,
         showCancelButton: true,
         confirmButtonText: 'Sí, guardar',
         cancelButtonText: 'No, cancelar'

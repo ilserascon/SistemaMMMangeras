@@ -37,6 +37,14 @@
                     </div>
                 </div>
 
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <label>Contraseña de administrador</label>
+                        <input type="password" name="password_admin" id="passwordAdmin" class="form-control" required>
+                        <small class="form-text text-muted">Ingrese la contraseña del usuario Administrador para confirmar la creación de esta factura.</small>
+                    </div>
+                </div>
+
                 <hr>
 
                 <h4>
@@ -117,6 +125,45 @@ $(document).ready(function() {
 
         }
 
+    });
+
+    function showError(title, message) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire(title, message, 'error');
+        } else {
+            alert(title + '\n' + message);
+        }
+    }
+
+    $('#facturaForm').submit(function(event) {
+        event.preventDefault();
+
+        let password = $('#passwordAdmin').val().trim();
+        if (!password) {
+            showError('Error', 'Ingrese la contraseña del usuario ID 1.');
+            return;
+        }
+
+        let token = $(this).find('input[name="_token"]').val();
+
+        $.ajax({
+            url: '{{ route('validar.password.admin') }}',
+            method: 'POST',
+            data: {
+                _token: token,
+                password: password
+            },
+            success: function(response) {
+                if (response.success) {
+                    $('#facturaForm')[0].submit();
+                } else {
+                    showError('Error', 'Contraseña inválida para el usuario Administrador.');
+                }
+            },
+            error: function() {
+                showError('Error', 'No se pudo validar la contraseña. Intente de nuevo.');
+            }
+        });
     });
 });
 </script>

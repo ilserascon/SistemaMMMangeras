@@ -108,27 +108,50 @@
 
                     <thead>
                         <tr>
-                            <th width="15%">Código</th>
-                            <th width="45%">Descripción</th>
-                            <th width="20%">Cantidad</th>
+                            <th width="13%">Código</th>
+                            <th width="35%">Descripción</th>
+                            <th width="15%">Cantidad</th>
+                            <th width="18%">Precio unitario</th>
+                            <th width="19%">Total</th>
                         </tr>
                     </thead>
 
                     <tbody>
 
+                        @php
+                            $totalTraslado = 0;
+                            $totalCantidad = 0;
+                        @endphp
+
                         @foreach($traslado->movimientoDetalles as $detalle)
+
+                        @php
+                            $precioUnitario = $detalle->producto->precio ?? 0;
+                            $totalLinea = $detalle->cantidad * $precioUnitario;
+                            $totalTraslado += $totalLinea;
+                            $totalCantidad += $detalle->cantidad;
+                        @endphp
 
                         <tr>
                             <td>{{ $detalle->producto->codigo }}</td>
-
                             <td>{{ $detalle->producto->descripcion }}</td>
-
-                            <td>{{ number_format($detalle->cantidad,2) }}</td>
+                            <td>{{ number_format($detalle->cantidad, 2) }}</td>
+                            <td>${{ number_format($precioUnitario, 2) }}</td>
+                            <td>${{ number_format($totalLinea, 2) }}</td>
                         </tr>
 
                         @endforeach
 
                     </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" class="text-right"><strong>Total cantidad trasladada:</strong></td>
+                            <td><strong>{{ number_format($totalCantidad, 2) }}</strong></td>
+                            <td class="text-right"><strong>Total traslado:</strong></td>
+                            <td><strong>${{ number_format($totalTraslado, 2) }}</strong></td>
+                        </tr>
+                    </tfoot>
 
                 </table>
             </div>
