@@ -66,6 +66,9 @@
                     <div class="col-md-3 d-flex align-items-end">
                         <a href="{{ route('ventas.index') }}" class="btn btn-secondary w-100">Limpiar</a>
                     </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <a href="{{ route('ventas.export', request()->query()) }}" class="btn btn-success w-100">Exportar Excel</a>
+                    </div>
                 </div>
             </form>
 

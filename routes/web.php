@@ -55,6 +55,7 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('traslados', TrasladoController::class);
     Route::resource('devoluciones', DevolucionController::class);
     Route::resource('ventas', VentaController::class);
+    Route::get('ventas-export', [VentaController::class, 'export'])->name('ventas.export');
     Route::resource('clientes', ClienteController::class);
     Route::resource('desechos', DesechoController::class);
 
