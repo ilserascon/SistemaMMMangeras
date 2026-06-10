@@ -6,7 +6,6 @@ use App\Models\Producto;
 use App\Models\Inventario;
 use App\Models\Movimiento;
 use App\Models\MovimientoDetalle;
-use App\Models\ProductoPrecio;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 
@@ -58,11 +57,8 @@ class ProductosImport implements ToCollection
                 ]
             );
 
-            // 💰 Precio
-            ProductoPrecio::create([
-                'producto_id' => $producto->id,
-                'precio' => $precio
-            ]);
+            // 💰 Registrar solo si cambia contra el último historial
+            $producto->actualizarPrecioHistorico($precio);
 
             // 📊 Inventario
             $inventario = Inventario::firstOrNew([

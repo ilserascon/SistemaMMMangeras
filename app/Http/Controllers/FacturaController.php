@@ -140,25 +140,7 @@ class FacturaController extends Controller
                     ]
                 );
 
-                // Si es nuevo → guardar historial inicial
-                if ($producto->wasRecentlyCreated) {
-                    $producto->precios()->create([
-                        'precio' => $p['precio']
-                    ]);
-                }
-
-                // Si ya existía → validar cambio
-                if (!$producto->wasRecentlyCreated && $producto->precio != $p['precio']) {
-
-                    // Guardar historial
-                    $producto->precios()->create([
-                        'precio' => $p['precio']
-                    ]);
-
-                    // Actualizar producto
-                    $producto->precio = $p['precio'];
-                    $producto->save();
-                }
+                $producto->actualizarPrecioHistorico($p['precio']);
             
                 $facturaDetalle = FacturaDetalle::create([
                     'factura_id' => $factura->id,
@@ -333,25 +315,8 @@ class FacturaController extends Controller
                         ]
                     );
 
-                    // Si es nuevo → guardar historial inicial
-                    if ($producto->wasRecentlyCreated) {
-                        $producto->precios()->create([
-                            'precio' => $valorUnitario
-                        ]);
-                    }
-
-                    // Si ya existía → validar cambio
-                    if (!$producto->wasRecentlyCreated && $producto->precio != $valorUnitario) {
-
-                        // Guardar historial
-                        $producto->precios()->create([
-                            'precio' => $valorUnitario
-                        ]);
-
-                        // Actualizar producto
-                        $producto->precio = $valorUnitario;
-                        $producto->save();
-                    }
+                    // Registrar historial si el precio cambia respecto al último histórico
+                    $producto->actualizarPrecioHistorico($valorUnitario);
 
                     // Insertar detalle
                     $facturaDetalle = $factura->detalles()->create([

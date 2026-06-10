@@ -35,4 +35,29 @@ class Producto extends Model
     {
         return $this->hasMany(ProductoPrecio::class);
     }
+
+    public function ultimoPrecioHistorico()
+    {
+        return $this->precios()
+            ->orderByDesc('fecha')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    public function actualizarPrecioHistorico(float $precio)
+    {
+        $ultimo = $this->ultimoPrecioHistorico();
+
+        if (!$ultimo || (float) $ultimo->precio !== (float) $precio) {
+            $this->precios()->create([
+                'precio' => $precio,
+                'fecha' => now(),
+            ]);
+        }
+
+        if ((float) $this->precio !== (float) $precio) {
+            $this->precio = $precio;
+            $this->save();
+        }
+    }
 }
