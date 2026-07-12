@@ -186,11 +186,14 @@ class ProductoController extends Controller
             ->join('movimientos_detalle', 'movimientos.id', '=', 'movimientos_detalle.movimiento_id')
             ->leftJoin('bodegas as origen', 'origen.id', '=', 'movimientos.bodega_origen_id')
             ->leftJoin('bodegas as destino', 'destino.id', '=', 'movimientos.bodega_destino_id')
+            ->leftJoin('facturas', 'facturas.id', '=', 'movimientos.factura_id')
             ->join('users', 'users.id', '=', 'movimientos.user_id')
             ->where('movimientos_detalle.producto_id', $producto->id)
             ->select(
                 'movimientos.id',
                 'movimientos.tipo',
+                'movimientos.cancelado as movimiento_cancelado',
+                'facturas.cancelado as factura_cancelada',
                 'origen.nombre as bodega_origen',
                 'destino.nombre as bodega_destino',
                 'users.name as usuario',

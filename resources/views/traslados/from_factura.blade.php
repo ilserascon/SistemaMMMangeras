@@ -75,6 +75,10 @@
                                 disabled>
 
                             <input type="hidden"
+                                name="productos[{{ $i }}][factura_detalle_id]"
+                                value="{{ $detalle->id }}">
+
+                            <input type="hidden"
                                 name="productos[{{ $i }}][producto_id]"
                                 value="{{ $detalle->producto_id }}">
                         </td>

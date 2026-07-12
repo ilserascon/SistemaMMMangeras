@@ -43,6 +43,10 @@
                                         <td>{{ \Carbon\Carbon::parse($movimiento->created_at)->format('d/m/Y H:i') }}</td>
                                         <td>{{ $movimiento->usuario }}</td>
                                         <td>
+                                            @if($movimiento->tipo === 'Entrada' && ((int) $movimiento->factura_cancelada === 1 || (int) $movimiento->movimiento_cancelado === 1))
+                                                <span class="badge badge-danger mb-1">Entrada cancelada</span>
+                                            @endif
+
                                             @if($movimiento->tipo === 'Traslado')
                                                 <a href="{{ route('traslados.show', $movimiento->id) }}" class="btn btn-sm btn-info">
                                                     <span class="fas fa-eye"></span> Ver Traslado

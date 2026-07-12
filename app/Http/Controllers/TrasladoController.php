@@ -7,15 +7,18 @@ use App\Models\Movimiento;
 use App\Models\Producto;
 use App\Models\Bodega;
 use App\Models\Factura;
+use App\Models\FacturaDetalle;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class TrasladoController extends Controller
 {
+    private const BODEGA_FACTURAS_ID = 1;
+
     public function index(Request $request)
     {
         $bodegasOrigen = Bodega::all();
-        $bodegasDestino = Bodega::where('id', '!=', 1)->get();
+        $bodegasDestino = Bodega::where('id', '!=', self::BODEGA_FACTURAS_ID)->get();
 
         $traslados = Movimiento::with(['bodegaOrigen', 'bodegaDestino', 'user'])
             ->where('tipo', 'Traslado')
@@ -41,7 +44,7 @@ class TrasladoController extends Controller
         }
 
         $bodegasOrigen = Bodega::where('inhabilitado', 0)->get();
-        $bodegasDestino = Bodega::where('inhabilitado', 0)->where('id', '!=', 1)->get();
+        $bodegasDestino = Bodega::where('inhabilitado', 0)->where('id', '!=', self::BODEGA_FACTURAS_ID)->get();
 
         return view('traslados.create', compact('bodegasOrigen', 'bodegasDestino'));
     }
@@ -172,18 +175,10 @@ class TrasladoController extends Controller
         }
 
         $factura = Factura::with('detalles.producto')->findOrFail($id);
-        $bodegas = Bodega::where('inhabilitado', 0)->where('id', '!=', 1)->get();
+        $bodegas = Bodega::where('inhabilitado', 0)->where('id', '!=', self::BODEGA_FACTURAS_ID)->get();
 
         foreach ($factura->detalles as $detalle) {
-        
-            $trasladado = DB::table('movimientos_detalle')
-                ->join('movimientos', 'movimientos_detalle.movimiento_id', '=', 'movimientos.id')
-                ->where('factura_detalle_id', $detalle->id)
-                ->where('producto_id', $detalle->producto_id)
-                ->whereNotIn('movimientos.estatus_traslado', ['cancelado'])
-                ->sum('cantidad');
-
-            $detalle->pendiente = $detalle->cantidad - $trasladado;
+            $detalle->pendiente = max(0, (float) $detalle->cantidad - $this->obtenerCantidadTrasladadaParaDetalle($detalle));
         }
 
         return view('traslados.from_factura', compact('factura','bodegas'));
@@ -195,15 +190,22 @@ class TrasladoController extends Controller
             abort(403);
         }
 
+        $request->validate([
+            'bodega_destino_id' => 'required|exists:bodegas,id',
+            'productos' => 'required|array|min:1',
+            'productos.*.factura_detalle_id' => 'required|integer|exists:facturas_detalle,id',
+            'productos.*.cantidad' => 'nullable|numeric|min:0.01',
+        ]);
+
         try {
             $factura = Factura::with('detalles')->findOrFail($facturaId);
 
             DB::transaction(function () use ($request, $factura) {
 
                 $movimiento = Movimiento::create([
-                    'tipo' => 'traslado',
+                    'tipo' => 'Traslado',
                     'estatus_traslado' => 'enviado',
-                    'bodega_origen_id' => 1,
+                    'bodega_origen_id' => self::BODEGA_FACTURAS_ID,
                     'bodega_destino_id' => $request->bodega_destino_id,
                     'user_id' => auth()->id(),
                     'cancelado' => 0,
@@ -214,22 +216,44 @@ class TrasladoController extends Controller
 
                     if(empty($p['cantidad'])) continue;
 
-                    $productoId = $p['producto_id'];
+                    $facturaDetalleId = $p['factura_detalle_id'];
                     $cantidad = $p['cantidad'];
 
-                    //obtener detalle de factura para validar cantidad pendiente
-                    $detalle = $factura->detalles()->where('producto_id', $productoId)->first();
+                    $detalle = $factura->detalles()->where('id', $facturaDetalleId)->first();
                     if (!$detalle) {
-                        throw new \Exception("Producto no encontrado en factura.");
+                        throw new \Exception("Detalle de factura no encontrado.");
                     }
 
-                    // VALIDACIÓN DE STOCK
+                    $productoId = $detalle->producto_id;
+
+                    $pendienteFactura = max(0, (float) $detalle->cantidad - $this->obtenerCantidadTrasladadaParaDetalle($detalle));
+
+                    if ($pendienteFactura < $cantidad) {
+                        throw new \Exception("La cantidad solicitada supera la cantidad pendiente de la factura.");
+                    }
+
                     $invOrigen = Inventario::where('producto_id', $productoId)
-                        ->where('bodega_id', 1)
+                        ->where('bodega_id', self::BODEGA_FACTURAS_ID)
                         ->lockForUpdate()
                         ->first();
 
-                    if (!$invOrigen || $invOrigen->cantidad < $cantidad) {
+                    if (!$invOrigen) {
+                        $invOrigen = Inventario::create([
+                            'producto_id' => $productoId,
+                            'bodega_id' => self::BODEGA_FACTURAS_ID,
+                            'cantidad' => 0,
+                        ]);
+                    }
+
+                    $stockActual = (float) $invOrigen->cantidad;
+
+                    if ($stockActual <= 0 && $pendienteFactura >= $cantidad) {
+                        $invOrigen->cantidad = $pendienteFactura;
+                        $invOrigen->save();
+                        $stockActual = (float) $invOrigen->cantidad;
+                    }
+
+                    if ($stockActual < $cantidad) {
                         throw new \Exception("Stock insuficiente.");
                     }
 
@@ -292,6 +316,15 @@ class TrasladoController extends Controller
         }
 
         return back()->with('success', 'Traslado cancelado');
+    }
+
+    protected function obtenerCantidadTrasladadaParaDetalle(FacturaDetalle $detalle): float
+    {
+        return (float) DB::table('movimientos_detalle as md')
+            ->join('movimientos as m', 'm.id', '=', 'md.movimiento_id')
+            ->where('md.factura_detalle_id', $detalle->id)
+            ->where('m.cancelado', 0)
+            ->sum('md.cantidad');
     }
 
     public function recibir($id)
