@@ -52,6 +52,12 @@
                     <a href="{{ route('facturas.index') }}" class="btn btn-secondary">Limpiar</a>
                 </div>
 
+                <div class="col-12 mt-3 text-right">
+                    <a href="{{ route('facturas.export', request()->query()) }}" class="btn btn-success">
+                        <i class="fas fa-download"></i> Exportar Excel
+                    </a>
+                </div>
+
             </form>
 
                 <table class="table table-bordered">
@@ -89,13 +95,22 @@
                                 </td>
                                 <td>
                                     <a href="{{ route('facturas.show', $factura) }}" class="btn btn-info btn-sm" title="Ver Factura"><i class="fas fa-file"></i> </a>
+                                    @if($factura->cancelado)
+                                        <button type="button" class="btn btn-secondary btn-sm btn-motivo-cancelacion"
+                                            data-toggle="modal" data-target="#modalMotivoCancelacion"
+                                            data-folio="{{ $factura->folio }}"
+                                            data-motivo="{{ $factura->motivo_cancelacion }}"
+                                            title="Ver motivo de cancelación">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                    @endif
                                     @if(auth()->user()->esAdministrador())
                                         @if($factura->estado_traslado != 'completo' && !$factura->cancelado)
                                             <a href="{{ route('traslados.fromFactura', $factura) }}" class="btn btn-success btn-sm" title="Generar Traslado">
                                                 <i class="fas fa-exchange-alt"></i>
                                             </a>
                                         @endif
-                                        @if($factura->cancelado == 0 || $factura->estado_traslado == 'completo' || $factura->estado_traslado == 'parcial')
+                                        @if(!$factura->cancelado)
                                             <button class="btn btn-danger btn-sm btn-cancelar" data-id="{{ $factura->id }}" data-folio="{{ $factura->folio }}" title="Cancelar Factura">
                                                 <i class="fas fa-times"></i>
                                             </button>
@@ -115,7 +130,28 @@
 
     <form id="form-cancelar" method="POST" style="display:none;">
         @csrf
+        <input type="hidden" name="motivo_cancelacion" id="motivo-cancelacion-input">
     </form>
+
+    <div class="modal fade" id="modalMotivoCancelacion" tabindex="-1" role="dialog" aria-labelledby="modalMotivoCancelacionLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-secondary text-white">
+                    <h5 class="modal-title" id="modalMotivoCancelacionLabel">Motivo de cancelación</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Folio:</strong> <span id="motivo-cancelacion-folio"></span></p>
+                    <p id="motivo-cancelacion-texto" class="mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </div>
 
@@ -202,11 +238,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
             Swal.fire({
                 title: '¿Cancelar factura?',
-                html: `
-                    <strong>Folio:</strong> ${folio} <br><br>
-                    Esta acción descontará los productos del inventario.
-                `,
+                text: `Folio: ${folio}. Esta acción descontará los productos del inventario. Indica el motivo de cancelación.`,
                 icon: 'warning',
+                input: 'textarea',
+                inputPlaceholder: 'Motivo de cancelación',
+                inputAttributes: { 'aria-label': 'Motivo de cancelación' },
+                inputValidator: (value) => {
+                    if (!value || !value.trim()) {
+                        return 'El motivo de cancelación es obligatorio.';
+                    }
+                    if (value.length > 1000) {
+                        return 'El motivo no puede superar 1000 caracteres.';
+                    }
+                },
                 showCancelButton: true,
                 confirmButtonColor: '#d33',
                 cancelButtonColor: '#6c757d',
@@ -219,12 +263,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     let form = document.getElementById('form-cancelar');
                     form.action = `/facturas/${facturaId}/cancelar`;
+                    document.getElementById('motivo-cancelacion-input').value = result.value.trim();
                     form.submit();
                 }
             });
 
         });
 
+    });
+
+    $('#modalMotivoCancelacion').on('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        document.getElementById('motivo-cancelacion-folio').textContent = button.dataset.folio;
+        document.getElementById('motivo-cancelacion-texto').textContent = button.dataset.motivo || 'Sin motivo registrado.';
     });
 
 });

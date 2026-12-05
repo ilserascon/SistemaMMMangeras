@@ -201,10 +201,18 @@ class VentaController extends Controller
         if(auth()->user()->esConsultor()){
             abort(403);
         }
+
+        $motivoCancelacion = null;
+        if ($request->estado === 'cancelada') {
+            $validated = $request->validate([
+                'motivo_cancelacion' => 'required|string|max:1000',
+            ]);
+            $motivoCancelacion = $validated['motivo_cancelacion'];
+        }
         
         if ($request->estado == 'cancelada') {
 
-            DB::transaction(function () use ($venta) {
+            DB::transaction(function () use ($venta, $motivoCancelacion) {
 
                 foreach ($venta->detalles as $d) {
 
@@ -219,7 +227,8 @@ class VentaController extends Controller
 
                 $venta->update([
                     'estado' => 'cancelada',
-                    'cancelado' => 1
+                    'cancelado' => 1,
+                    'motivo_cancelacion' => $motivoCancelacion,
                 ]);
             });
 

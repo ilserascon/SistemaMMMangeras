@@ -112,6 +112,16 @@
                                     <i class="fas fa-eye"></i>
                                 </a>
 
+                                @if($v->estado == 'cancelada')
+                                    <button type="button" class="btn btn-secondary btn-sm motivoCancelacionBtn"
+                                        data-toggle="modal" data-target="#modalMotivoCancelacion"
+                                        data-folio="{{ $v->folio }}"
+                                        data-motivo="{{ $v->motivo_cancelacion }}"
+                                        title="Ver motivo de cancelación">
+                                        <i class="fas fa-info-circle"></i>
+                                    </button>
+                                @endif
+
                                 @if(auth()->user()->esAdministrador() && $v->estado == 'pendiente')
                                     <a href="{{ route('ventas.edit', $v) }}" class="btn btn-primary btn-sm">
                                         <i class="fas fa-edit"></i>
@@ -140,6 +150,26 @@
             {{ $ventas->links() }}
 
         </div>
+
+            <div class="modal fade" id="modalMotivoCancelacion" tabindex="-1" role="dialog" aria-labelledby="modalMotivoCancelacionLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header bg-secondary text-white">
+                            <h5 class="modal-title" id="modalMotivoCancelacionLabel">Motivo de cancelación</h5>
+                            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p><strong>Folio:</strong> <span id="motivoCancelacionFolio"></span></p>
+                            <p id="motivoCancelacionTexto" class="mb-0"></p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
     </div>
 </div>
 
@@ -184,8 +214,19 @@ $('.cancelarBtn').click(function(){
 
     Swal.fire({
         title: '¿Cancelar venta?',
-        text: 'Se devolverá el inventario',
+        text: 'Se devolverá el inventario. Indica el motivo de cancelación.',
         icon: 'warning',
+        input: 'textarea',
+        inputPlaceholder: 'Motivo de cancelación',
+        inputAttributes: { 'aria-label': 'Motivo de cancelación' },
+        inputValidator: (value) => {
+            if (!value || !value.trim()) {
+                return 'El motivo de cancelación es obligatorio.';
+            }
+            if (value.length > 1000) {
+                return 'El motivo no puede superar 1000 caracteres.';
+            }
+        },
         showCancelButton: true,
         confirmButtonText: 'Sí'
     }).then((result) => {
@@ -199,12 +240,23 @@ $('.cancelarBtn').click(function(){
 
             form.append('@csrf');
             form.append('<input type="hidden" name="estado" value="cancelada">');
+            form.append($('<input>', {
+                type: 'hidden',
+                name: 'motivo_cancelacion',
+                value: result.value.trim()
+            }));
 
             $('body').append(form);
             form.submit();
         }
 
     });
+});
+
+$('#modalMotivoCancelacion').on('show.bs.modal', function(event){
+    const button = event.relatedTarget;
+    document.getElementById('motivoCancelacionFolio').textContent = button.dataset.folio;
+    document.getElementById('motivoCancelacionTexto').textContent = button.dataset.motivo || 'Sin motivo registrado.';
 });
 
 </script>

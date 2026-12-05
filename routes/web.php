@@ -69,6 +69,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/importar-productos', [ProductoController::class, 'importView'])->name('productos.import.view');
     
     Route::post('facturas/{factura}/cancelar', [FacturaController::class, 'cancelar'])->name('facturas.cancelar');
+    Route::get('facturas-export', [FacturaController::class, 'export'])->name('facturas.export');
     
     Route::post('/ventas/{venta}/estado', [VentaController::class, 'updateEstado'])
         ->name('ventas.updateEstado');

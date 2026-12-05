@@ -8,9 +8,11 @@ use App\Models\Producto;
 use App\Models\Inventario;
 use App\Models\Movimiento;
 use App\Models\User;
+use App\Exports\FacturasExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Maatwebsite\Excel\Facades\Excel;
 
 class FacturaController extends Controller
 {
@@ -76,6 +78,14 @@ class FacturaController extends Controller
         ])->findOrFail($id);
 
         return view('facturas.show', compact('factura'));
+    }
+
+    public function export(Request $request)
+    {
+        return Excel::download(
+            new FacturasExport($request->folio, $request->fecha_inicio, $request->fecha_fin),
+            'facturas.xlsx'
+        );
     }
 
     public function createManual()
@@ -180,18 +190,22 @@ class FacturaController extends Controller
             ->with('success', 'Factura registrada, ahora puedes hacer el traslado');
     }
 
-    public function cancelar(Factura $factura)
+    public function cancelar(Request $request, Factura $factura)
     {
         if(auth()->user()->esConsultor()){
             abort(403);
         }
+
+        $validated = $request->validate([
+            'motivo_cancelacion' => 'required|string|max:1000',
+        ]);
 
         try {
             if ($factura->cancelado === 1) {
                 return back()->with('error', 'La factura ya está cancelada.');
             }
 
-            DB::transaction(function () use ($factura) {
+            DB::transaction(function () use ($factura, $validated) {
 
                 foreach ($factura->detalles as $detalle) {
 
@@ -218,7 +232,8 @@ class FacturaController extends Controller
                 }
 
                 $factura->update([
-                    'cancelado' => 1
+                    'cancelado' => 1,
+                    'motivo_cancelacion' => $validated['motivo_cancelacion'],
                 ]);
             });
 

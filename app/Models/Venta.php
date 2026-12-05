@@ -23,6 +23,7 @@ class Venta extends Model
         'observacion',
         'comprobante',
         'cancelado',
+        'motivo_cancelacion',
         'user_id',
     ];
 
