@@ -225,10 +225,11 @@ class TrasladoController extends Controller
                     }
 
                     $productoId = $detalle->producto_id;
+                    $cantidadSolicitada = (float) $cantidad;
 
                     $pendienteFactura = max(0, (float) $detalle->cantidad - $this->obtenerCantidadTrasladadaParaDetalle($detalle));
 
-                    if ($pendienteFactura < $cantidad) {
+                    if (round($pendienteFactura - $cantidadSolicitada, 8) < 0) {
                         throw new \Exception("La cantidad solicitada supera la cantidad pendiente de la factura.");
                     }
 
@@ -247,13 +248,13 @@ class TrasladoController extends Controller
 
                     $stockActual = (float) $invOrigen->cantidad;
 
-                    if ($stockActual <= 0 && $pendienteFactura >= $cantidad) {
+                    if ($stockActual <= 0 && round($pendienteFactura - $cantidadSolicitada, 8) >= 0) {
                         $invOrigen->cantidad = $pendienteFactura;
                         $invOrigen->save();
                         $stockActual = (float) $invOrigen->cantidad;
                     }
 
-                    if ($stockActual < $cantidad) {
+                    if (round($stockActual - $cantidadSolicitada, 8) < 0) {
                         throw new \Exception("Stock insuficiente.");
                     }
 
