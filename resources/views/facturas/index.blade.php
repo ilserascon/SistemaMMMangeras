@@ -227,6 +227,8 @@ Swal.fire({
 
 @section('scripts')
 <script>
+$('#modalMotivoCancelacion, #modalXml').appendTo('body');
+
 document.addEventListener('DOMContentLoaded', function () {
 
     document.querySelectorAll('.btn-cancelar').forEach(button => {
