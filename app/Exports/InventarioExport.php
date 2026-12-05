@@ -10,11 +10,13 @@ class InventarioExport implements FromView
 {
     protected $bodega_id;
     protected $codigo;
+    protected $existencia;
 
-    public function __construct($bodega_id, $codigo)
+    public function __construct($bodega_id, $codigo, $existencia)
     {
         $this->bodega_id = $bodega_id;
         $this->codigo = $codigo;
+        $this->existencia = $existencia;
     }
 
     public function view(): View
@@ -27,6 +29,15 @@ class InventarioExport implements FromView
                 $query->whereHas('producto', function ($q) {
                     $q->where('codigo', 'like', '%' . $this->codigo . '%');
                 });
+            })
+            ->when($this->existencia === 'sin_stock', function ($query) {
+                $query->where('cantidad', '<=', 0);
+            })
+            ->when($this->existencia === 'minimo', function ($query) {
+                $query->whereBetween('cantidad', [1, 5]);
+            })
+            ->when($this->existencia === 'mayor', function ($query) {
+                $query->where('cantidad', '>', 5);
             })
             ->get();
 

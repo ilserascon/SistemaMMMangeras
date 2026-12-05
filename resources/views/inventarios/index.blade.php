@@ -13,7 +13,7 @@
             <form method="GET" class="mb-4">
                 <div class="row">
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label for="bodega_id">Bodega:</label>
                         <select name="bodega_id" class="form-control">
                             <option value="">Todas las bodegas</option>
@@ -25,9 +25,18 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label for="codigo">Código de producto:</label>
                         <input type="text" name="codigo" class="form-control" value="{{ request('codigo') }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="existencia">Existencia:</label>
+                        <select name="existencia" id="existencia" class="form-control">
+                            <option value="">Todas</option>
+                            <option value="sin_stock" {{ request('existencia') === 'sin_stock' ? 'selected' : '' }}>Sin stock</option>
+                            <option value="minimo" {{ request('existencia') === 'minimo' ? 'selected' : '' }}>Mínimo: 1 a 5</option>
+                            <option value="mayor" {{ request('existencia') === 'mayor' ? 'selected' : '' }}>Mayor a 5</option>
+                        </select>
                     </div>
                     <div class="col-md-2">
                         &nbsp;<br>
@@ -75,6 +84,7 @@
                                 <th>Unidad</th>
                                 <th>Precio</th>
                                 <th>Existencia</th>
+                                <th>Valor inventario</th>
                             </tr>
                         </thead>
 
@@ -89,16 +99,17 @@
                                 <td>
                                     @if($inv->cantidad <= 0)
                                         <span class="badge badge-danger">Sin stock</span>
-                                    @elseif($inv->cantidad < 5)
+                                    @elseif($inv->cantidad <= 5)
                                         <span class="badge badge-warning">{{ $inv->cantidad }}</span>
                                     @else
                                         <span class="badge badge-success">{{ $inv->cantidad }}</span>
                                     @endif
                                 </td>
+                                <td>${{ number_format($inv->cantidad * $inv->producto->precio, 2) }}</td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="5" class="text-center">
+                                <td colspan="7" class="text-center">
                                     No hay registros
                                 </td>
                             </tr>

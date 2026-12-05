@@ -16,8 +16,7 @@ class InventarioController extends Controller
     public function index(Request $request)
     {
         $bodegas = Bodega::all();
-        //consultar el inventario con filtros de bodega y código de producto
-        $inventarios = Inventario::with(['producto', 'bodega'])
+        $consultaInventario = Inventario::with(['producto', 'bodega'])
             ->when($request->bodega_id, function ($query) use ($request) {
                 $query->where('bodega_id', $request->bodega_id);
             })
@@ -26,12 +25,19 @@ class InventarioController extends Controller
                     $q->where('codigo', 'like', '%' . $request->codigo . '%');
                 });
             })
-            ->paginate(15); 
+            ->when($request->existencia === 'sin_stock', function ($query) {
+                $query->where('cantidad', '<=', 0);
+            })
+            ->when($request->existencia === 'minimo', function ($query) {
+                $query->whereBetween('cantidad', [1, 5]);
+            })
+            ->when($request->existencia === 'mayor', function ($query) {
+                $query->where('cantidad', '>', 5);
+            });
 
-        $inventarioBodega = Inventario::with(['producto', 'bodega'])
-            ->when($request->bodega_id, function ($query) use ($request) {
-                $query->where('bodega_id', $request->bodega_id);
-            })->get();
+        $inventarios = (clone $consultaInventario)->paginate(15);
+
+        $inventarioBodega = (clone $consultaInventario)->get();
         
         $totalExistencia = $inventarioBodega->sum('cantidad');
         $totalPrecio = $inventarioBodega->sum(function ($inventario) {
@@ -95,7 +101,8 @@ class InventarioController extends Controller
         return Excel::download(
             new InventarioExport(
                 $request->bodega_id,
-                $request->codigo
+                $request->codigo,
+                $request->existencia
             ),
             'inventario.xlsx'
         );
